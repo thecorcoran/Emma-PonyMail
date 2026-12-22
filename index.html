@@ -598,6 +598,8 @@
     #heartsDisplay svg { width: 18px; height: 18px; display: block; }
     .dest-name { font-size: 14px; font-weight: 700; }
     .dest-dist { font-size: 13px; color: #e6c893; }
+    .pips { font-size: 13px; font-weight: 700; color: #8e1e15; letter-spacing: 1px; margin-top: 2px; }
+    .store-later { font-size: 13px; line-height: 1.4; color: #6b4426; border: 1.5px dashed #9b6a3a; border-radius: 9px; padding: 8px 10px; }
     .weather-text { font-size: 13px; font-weight: 700; color: #ffcf7a; }
     .weather-text:empty { display: none; }
     #minimapCanvas { width: 102px; height: 80px; }
@@ -794,7 +796,7 @@
         <div class="cash-tag">$<span id="storeCashDisplay">0</span></div>
       </div>
       <div class="store-tabs">
-        <button id="tabPowerups" type="button" class="store-tab active">Supplies</button>
+        <button id="tabPowerups" type="button" class="store-tab active">Upgrades</button>
         <button id="tabOutfits" type="button" class="store-tab">Outfits</button>
       </div>
       <p id="storeNote" class="font-letter" style="font-size:13px; margin:0 0 8px;"></p>
@@ -940,14 +942,6 @@
         { id: 'golden', name: 'Golden Horizon', cost: 130, desc: 'Gilded cream jacket & bright gold trim.', coat: '#fff5d6', vest: '#d49d2a', hat: '#8c6122', band: '#ffe45e', scarf: '#ff9d2e' }
       ];
 
-      // Supplies last until you take the trail to the next map.
-      const POWERUPS = [
-        { id: 'oats', name: 'Sweet Oats', cost: 14, desc: 'Your horse runs faster.' },
-        { id: 'cylinder', name: 'Extra Cylinder', cost: 16, desc: 'Carry 5 shots instead of 3.' },
-        { id: 'watch', name: 'Brass Pocket Watch', cost: 12, desc: '30 more seconds before sundown.' },
-        { id: 'stirrups', name: 'Iron Stirrups', cost: 20, desc: 'One more heart, and blocks one hit.' }
-      ];
-
       // Places that give health back. Out of money? They help you anyway (1 heart, free).
       const SERVICES = {
         saloon: { label: 'Saloon', what: 'Hot stew', hearts: 1, cost: 3 },
@@ -1021,7 +1015,11 @@
             [[520, 1400], [900, 1180], [1300, 1640], [1750, 1500], [2200, 1180], [2560, 1460], [2900, 1250], [3200, 960], [3600, 900]],
             [[520, 1400], [620, 1850], [860, 2100], [1080, 2280], [1560, 2480], [2040, 2140], [2480, 2300], [2860, 1980], [2740, 1600], [2900, 1250]],
             [[520, 1400], [640, 900], [1150, 620], [1700, 520], [2260, 640], [2620, 920], [2900, 1250]],
-            [[1700, 520], [1560, 900], [1860, 1160], [1750, 1500], [1980, 1820], [2040, 2140]]]
+            [[1700, 520], [1560, 900], [1860, 1160], [1750, 1500], [1980, 1820], [2040, 2140]],
+            [[1300, 1640], [1520, 1900], [1380, 2180], [1560, 2480]],
+            [[2200, 1180], [2380, 940], [2620, 920]],
+            [[900, 1180], [1090, 980], [960, 790], [1150, 620]]],
+          looks: [[156, 'wagon'], [100, 'dirt'], [92, 'dirt'], [54, 'trail'], [170, 'wash'], [50, 'trail'], [58, 'trail']]
         },
         {
           id: 'mining', name: 'Copper Canyon', kind: 'Mining town', w: 4200, h: 3200,
@@ -1081,17 +1079,21 @@
             [[0, 1700], [380, 1820], [760, 1640], [1160, 1380], [1600, 1900], [2050, 1760], [2480, 1420], [2900, 1700], [3420, 1380], [3800, 1560], [4200, 1500]],
             [[760, 1640], [700, 1180], [1120, 760], [1700, 620], [2240, 900], [2760, 520], [3420, 740], [3640, 1060], [3420, 1380]],
             [[760, 1640], [860, 2120], [1080, 2480], [1350, 2600], [1900, 2740], [2360, 2360], [2950, 2480], [3420, 2200], [3200, 1820], [2900, 1700]],
-            [[1700, 620], [1640, 1100], [1900, 1400], [2050, 1760], [2140, 2080], [2360, 2360]]]
+            [[1700, 620], [1640, 1100], [1900, 1400], [2050, 1760], [2140, 2080], [2360, 2360]],
+            [[1120, 760], [1310, 890], [1090, 990], [1300, 1100], [1090, 1210], [1160, 1380]],
+            [[2760, 520], [2900, 820], [2690, 970], [2870, 1140], [2620, 1270], [2480, 1420]],
+            [[860, 2120], [1150, 2220], [1380, 2080], [1600, 1900]]],
+          looks: [[138, 'gravel'], [94, 'gravel'], [108, 'dirt'], [78, 'rail'], [54, 'trail'], [58, 'trail'], [62, 'trail']]
         },
         {
           id: 'forest', name: 'Pinecrest', kind: 'Forest village', w: 4800, h: 3600,
-          blurb: 'Deep woods and winding roads. Cross the river at the bridges!', hazard: 'Give bears plenty of room. Rain turns the ground to mud, and fog fills the woods.', weather: ['rain', 'fog'], gen: { rock: 46, peak: 0, tree: 640, pine: 0.66, cactus: 0, mud: 60 },
+          blurb: 'Deep woods and winding roads. Cross the river at a bridge or swim it.', hazard: 'Logs float down the river from the mill. Give bears plenty of room. Rain turns the ground to mud, and fog fills the woods.', weather: ['rain', 'fog'], gen: { rock: 46, peak: 0, tree: 640, pine: 0.66, cactus: 0, mud: 60 },
           quota: 6, time: 175, bandits: 10, banditSpeed: 164, pay: 1.6,
           ground: '#8aa05c', road: ['84,74,44', '#7d6440', '#b0915f'], patches: ['98,128,66', '122,146,74', '76,112,62', '150,160,88'],
           sky: ['#a9cfd6', '#eaf0c8'], far: '#4f7550',
           mini: '#86a05e', entrance: { x: 0, y: 2000 }, exit: { x: 4800, y: 2100 }, exitGate: { x: 4640, y: 2140 },
           tumbleweeds: 0, wagons: 4,
-          rivers: [{ half: 56, pts: [[3400, -60], [3250, 480], [3000, 980], [2960, 1500], [2960, 2000], [2700, 2480], [2380, 2860], [2250, 3200], [2300, 3700]] }],
+          rivers: [{ half: 56, logs: 7, pts: [[3400, -60], [3250, 480], [3000, 980], [2960, 1500], [2960, 2000], [2700, 2480], [2380, 2860], [2250, 3200], [2300, 3700]] }],
           animals: { deer: 14, raccoon: 8, fox: 6, bear: 3, jackrabbit: 6, eagle: 4 },
           towns: [
             { name: 'Fernhollow', x: 800, y: 1900, big: true, who: 'Nell', kind: 'Baker',
@@ -1143,11 +1145,15 @@
             [[0, 2000], [420, 1780], [800, 1900], [1250, 2200], [1700, 1680], [2350, 1950], [2850, 2250], [3300, 1750], [3560, 1480], [3900, 1300], [4250, 1550], [4100, 1900], [4450, 2200], [4800, 2100]],
             [[800, 1900], [640, 1420], [980, 1060], [1500, 800], [1980, 1080], [2200, 520], [2600, 640], [3060, 860], [3480, 700], [3900, 1300]],
             [[800, 1900], [760, 2380], [1140, 2680], [1600, 2900], [2060, 2560], [2560, 3060], [3050, 2850], [3560, 3000], [3800, 2450], [4100, 1900]],
-            [[1980, 1080], [2180, 1480], [2350, 1950], [2180, 2260], [2060, 2560]]]
+            [[1980, 1080], [2180, 1480], [2350, 1950], [2180, 2260], [2060, 2560]],
+            [[980, 1060], [1160, 1230], [1000, 1390], [1230, 1540], [1080, 1730], [800, 1900]],
+            [[2600, 640], [2440, 900], [2570, 1150], [2380, 1300], [2180, 1480]],
+            [[3300, 1750], [3430, 2050], [3290, 2290], [3560, 2380], [3800, 2450]]],
+          looks: [[128, 'wagon'], [96, 'plank'], [76, 'dirt'], [62, 'trail'], [50, 'trail'], [54, 'trail'], [58, 'trail']]
         },
         {
-          id: 'river', name: 'Willow Landing', kind: 'River town', w: 4800, h: 3500,
-          blurb: 'Farms and orchards along a wide river, with a steamboat.', hazard: 'Heavy rain floods the creeks, so use the bridges. Fast water sweeps you downstream.',
+          id: 'river', name: 'Willow Landing', kind: 'River town', w: 4800, h: 3960, fords: [{ x: 2240, y: 2800 }, { x: 2260, y: 3200 }], craft: ['raft', 'row', 'raft', 'row'],
+          blurb: 'Farms and orchards along a wide river, with a steamboat.', hazard: 'Your horse can swim the big river, but dodge the boats! Heavy rain floods the creeks.',
           quota: 6, time: 190, bandits: 10, banditSpeed: 166, pay: 1.8,
           ground: '#a3b96b', road: ['110,88,50', '#8a6a42', '#c2a06a'], patches: ['178,186,96', '128,160,84', '204,190,110', '146,176,98'],
           sky: ['#8ec5df', '#f3ecc6'], far: '#7fa262', mini: '#9fb669',
@@ -1202,6 +1208,14 @@
                 { skin: S5, hair: '#1a120c', dress: '#f4efe2', coat: '#f4efe2', child: 0.62 },
                 { skin: S3, hair: '#c96f2e', hairStyle: 'curls', dress: '#f4efe2', coat: '#f4efe2', child: 0.56 }],
               buildings: [{ dx: 0, dy: -56, w: 108, h: 62, wall: '#f4efe2', roof: '#5a4a44', bell: true, cross: true }] },
+            { name: 'Cattail Farm', x: 2260, y: 3560, big: true, who: 'Hattie and June', kind: 'Duck farmers',
+              lines: ['You SWAM here? With the mail? Sit down and dry off!', 'We have forty ducks and they all have names.', 'Nobody ever crosses the river for us. You are the best!'],
+              people: [
+                { skin: S1, hair: '#c98a4a', hat: ['straw', '#e2c887', '#4c8a5a'], dress: '#4c8a5a', coat: '#f7ecd2', apron: '#f7ecd2' },
+                { skin: S5, hair: '#1a120c', hairStyle: 'braids', dress: '#3c5a75', coat: '#e0a33a', prop: 'ledger' }],
+              buildings: [
+                { dx: -80, dy: -60, w: 104, h: 52, wall: '#b5402f', roof: '#4a3a2c', sign: 'DUCKS', porch: true, chimney: true },
+                { dx: 80, dy: -60, w: 98, h: 52, wall: '#d9c6a0', roof: '#4d5a35', sign: 'KITCHEN', porch: true, chimney: true, svc: 'saloon' }] },
             { name: 'Marigold', x: 4050, y: 2300, big: true, who: 'Miss Pruitt', kind: 'Newspaper editor',
               lines: ['Stop the presses! No, really, stop them. This is the front page!', 'A rider as fast as you is news. How do you spell your name?', 'Ink on my nose? There is always ink on my nose.'],
               people: [{ skin: S4, hair: '#2a1a12', hairStyle: 'bun', dress: '#4a4a62', coat: '#f7ecd2', vest: '#4a4a62', glasses: true, prop: 'ledger' }],
@@ -1214,7 +1228,13 @@
             [[0, 1500], [460, 1420], [900, 1720], [1380, 1520], [1780, 1620], [2250, 1420], [2700, 1350], [3000, 1560], [3600, 1420], [4050, 1560], [4400, 1380], [4800, 1300]],
             [[900, 1720], [640, 2060], [820, 2420], [1250, 2540], [1760, 2380], [2200, 2520], [2650, 2480], [3050, 2280], [3600, 2480], [4050, 2300], [4220, 1900], [4050, 1560]],
             [[460, 1420], [560, 900], [1050, 620], [1650, 860], [2150, 700], [2700, 460], [3250, 760], [3950, 640], [4200, 1040], [4050, 1560]],
-            [[2150, 700], [2300, 1060], [2250, 1420], [2420, 1900], [2200, 2520]]]
+            [[2150, 700], [2300, 1060], [2250, 1420], [2420, 1900], [2200, 2520]],
+            [[3000, 1560], [3110, 1820], [2960, 2030], [3050, 2280]],
+            [[1050, 620], [900, 900], [1060, 1170], [930, 1440], [900, 1720]],
+            [[2200, 2520], [2240, 2640], [2240, 2750]],
+            [[2260, 3240], [2280, 3380], [2260, 3560]],
+            [[700, 3640], [1300, 3440], [1800, 3640], [2260, 3560], [2800, 3420], [3400, 3620], [4100, 3460]]],
+          looks: [[146, 'cobble'], [118, 'plank'], [98, 'dirt'], [66, 'trail'], [56, 'trail'], [60, 'trail'], [92, 'dirt'], [92, 'dirt'], [84, 'dirt']]
         },
         {
           id: 'pass', name: 'Snowcap Pass', kind: 'Mountain pass', w: 4600, h: 3800,
@@ -1273,7 +1293,10 @@
             [[760, 2760], [620, 2300], [900, 1840], [700, 1500], [1000, 1250], [1400, 960], [1850, 1120], [2450, 900], [2950, 640], [3300, 860], [3700, 900]],
             [[1180, 2460], [1700, 2560], [2100, 2860], [2500, 2700], [3000, 2900], [3500, 2560], [3340, 2200], [3500, 1850]],
             [[1750, 1900], [1950, 1500], [1850, 1120]],
-            [[2700, 1800], [2600, 1320], [2450, 900]]]
+            [[2700, 1800], [2600, 1320], [2450, 900]],
+            [[1000, 1250], [1240, 1350], [1070, 1480], [1340, 1560], [1170, 1690], [1460, 1780], [1750, 1900]],
+            [[3500, 1850], [3640, 1650], [3370, 1560], [3580, 1430], [3310, 1330], [3560, 1220]]],
+          looks: [[132, 'snow'], [82, 'dirt'], [104, 'plank'], [60, 'trail'], [66, 'snow'], [52, 'trail'], [56, 'trail']]
         }
       ];
 
@@ -1792,7 +1815,7 @@
       // ============================================================
       function drawVardo(c, w) {
         const t = performance.now() / 1000;
-        c.save(); c.translate(w.x, w.y); c.scale(w.facingX < -0.05 ? -1 : 1, 1); c.lineCap = 'round'; c.lineJoin = 'round';
+        c.save(); c.translate(w.x, w.y); c.scale(w.facingX < -0.05 ? -1 : 1, 1); c.rotate(w.tilt || 0); c.lineCap = 'round'; c.lineJoin = 'round';
         c.fillStyle = 'rgba(20,12,6,.32)'; oval(c, 14, 5, 74, 11);
         // black-and-white cob horse with harness
         c.save(); c.translate(64, 0); c._stride = 0.55; drawHorseBody(c, { body: '#f3ece0', mane: '#2d2420', accent: '#cfc4b2', patch: '#3a2c26' }, w.wheelRot * 2.6, 0.5, t * 5, w.trim); c.strokeStyle = '#4a2a16'; c.lineWidth = 3; c.beginPath(); c.ellipse(12, -30, 4, 10, 0.35, 0, 7); c.stroke(); c.restore();
@@ -2110,6 +2133,223 @@
       }
 
       // ============================================================
+      // UPGRADES: every level is yours to keep. Level N of an item opens when you reach ride (from + N - 1).
+      // ============================================================
+      const UPGRADES = [
+        { id: 'oats', name: 'Sweet Oats', from: 1, cost: [15, 30, 50, 75, 100], d: function (n) { return 'Your horse runs ' + n * 5 + '% faster.'; } },
+        { id: 'cylinder', name: 'Extra Cylinder', from: 1, cost: [16, 32, 52, 78, 105], d: function (n) { return 'Carry ' + (3 + n) + ' shots.'; } },
+        { id: 'watch', name: 'Brass Pocket Watch', from: 1, cost: [10, 20, 30, 45, 60], d: function (n) { return n * 10 + ' more seconds before sundown.'; } },
+        { id: 'goggles', name: 'Dust Goggles', from: 1, cost: [20, 40, 65], d: function (n) { return ['See a little farther in storms and fog.', 'See much farther in storms and fog.', 'Storms and fog hardly bother you.'][n - 1]; } },
+        { id: 'boots', name: 'Snake Boots', from: 1, cost: [20, 40, 65], d: function (n) { return ['Snakes have to be closer to bite.', 'Bites slow you down but cost no hearts.', 'Snakes leave you alone.'][n - 1]; } },
+        { id: 'stirrups', name: 'Iron Stirrups', from: 2, cost: [25, 50, 90], d: function (n) { return 'Ride with ' + (3 + n) + ' hearts.'; } },
+        { id: 'vest', name: 'Leather Vest', from: 2, cost: [25, 55, 95], d: function (n) { return 'Blocks ' + n + (n > 1 ? ' hits' : ' hit') + ' on every ride.'; } },
+        { id: 'helmet', name: 'Miner\'s Helmet', from: 2, cost: [20, 40, 65], d: function (n) { return ['Falling rocks and snow bounce off once a ride.', 'Bounces off three rocks a ride.', 'Rocks and snowballs always bounce off.'][n - 1]; } },
+        { id: 'bags', name: 'Big Saddlebags', from: 2, cost: [30, 55, 85, 120], d: function (n) { return 'Every letter pays ' + n * 8 + '% more.'; } },
+        { id: 'shoes', name: 'Wide Horseshoes', from: 3, cost: [20, 40, 65], d: function (n) { return ['Mud and deep snow slow you less.', 'Mud and deep snow slow you a lot less.', 'Mud and deep snow never slow you.'][n - 1]; } },
+        { id: 'bell', name: 'Bear Bell', from: 3, cost: [20, 40, 65], d: function (n) { return ['Bears let you ride a bit closer.', 'Bears let you ride quite close.', 'Bears hear you coming and walk away.'][n - 1]; } },
+        { id: 'spurs', name: 'Silver Spurs', from: 3, cost: [35, 60, 90], d: function (n) { return ['Longer gallops when you spur.', 'Longer gallops, and sooner again.', 'The longest gallops on the frontier.'][n - 1]; } },
+        { id: 'swim', name: 'Swimming Lessons', from: 4, cost: [20, 40, 65], d: function (n) { return ['Your horse swims faster.', 'Faster still, and the current pushes less.', 'Swims like an otter.'][n - 1]; } },
+        { id: 'cleats', name: 'Ice Cleats', from: 5, cost: [20, 40, 65], d: function (n) { return ['Less sliding on ice.', 'Hardly any sliding on ice.', 'Ice feels like solid ground.'][n - 1]; } }
+      ];
+      function lvl(id) { return saveData.powerups[id] | 0; }
+      function rideName(n) { const L = levelInfo(n); return L.map.name + (L.lap ? ', ride ' + (L.lap + 1) : ''); }
+
+      function drawGear(c, id) { // 56 x 56 store pictures
+        c.lineCap = 'round'; c.lineJoin = 'round'; c.save(); c.translate(28, 28);
+        const R = function (x, y, w, h, r, col) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+        if (id === 'oats') { R(-13, -8, 26, 27, 7, '#c9a56a'); R(-9, -14, 18, 8, 3, '#b08a50'); line(c, [-9, -7, 9, -7], '#7a4b22', 2.4); for (let i = 0; i < 7; i++) { c.fillStyle = '#e6c34e'; oval(c, -7 + i % 4 * 5, 2 + (i / 4 | 0) * 6, 1.7, 3, 0.4); } }
+        if (id === 'cylinder') { c.fillStyle = '#7d838c'; disc(c, 0, 0, 18); c.fillStyle = '#a9b0b8'; disc(c, 0, 0, 15); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.fillStyle = '#e0a83c'; disc(c, Math.cos(a) * 9, Math.sin(a) * 9, 3.7); c.fillStyle = '#8a5a1e'; disc(c, Math.cos(a) * 9, Math.sin(a) * 9, 1.4); } c.fillStyle = '#4a4e56'; disc(c, 0, 0, 2.8); }
+        if (id === 'watch') { c.strokeStyle = '#d6a44e'; c.lineWidth = 3; c.beginPath(); c.arc(0, -17, 4, 0, 7); c.stroke(); c.fillStyle = '#d6a44e'; disc(c, 0, 3, 17); c.fillStyle = '#fffaf0'; disc(c, 0, 3, 13); line(c, [0, 3, 0, -6], '#3a2212', 2.2); line(c, [0, 3, 6, 6], '#3a2212', 2.2); }
+        if (id === 'goggles') { line(c, [-24, 0, 24, 0], '#6e421e', 7); [-9.5, 9.5].forEach(function (x) { c.fillStyle = '#b98a3c'; disc(c, x, 0, 10.5); c.fillStyle = '#7fc0d6'; disc(c, x, 0, 7.5); c.fillStyle = 'rgba(255,255,255,.7)'; oval(c, x - 2.5, -3, 2.6, 1.6, -0.6); }); }
+        if (id === 'boots') { [[-6, '#5e3418'], [4, '#8a4a22']].forEach(function (q) { c.fillStyle = q[1]; c.beginPath(); c.moveTo(q[0] - 9, -19); c.lineTo(q[0] + 4, -19); c.lineTo(q[0] + 4, 6); c.quadraticCurveTo(q[0] + 17, 8, q[0] + 17, 17); c.lineTo(q[0] - 9, 17); c.closePath(); c.fill(); }); line(c, [-3, -12, 6, -12], '#f2c14e', 2); R(-5, 15, 26, 4, 1, '#2a1a10'); }
+        if (id === 'stirrups') { line(c, [0, -22, 0, -8], '#7a4b22', 6); c.strokeStyle = '#8d949c'; c.lineWidth = 5; c.beginPath(); c.moveTo(-13, 14); c.quadraticCurveTo(-14, -9, 0, -9); c.quadraticCurveTo(14, -9, 13, 14); c.closePath(); c.stroke(); heartShape(c, 0, 5, 6, '#f04a3e'); }
+        if (id === 'vest') { c.fillStyle = '#7a4a28'; poly(c, [-15, -17, -6, -19, 0, -6, 6, -19, 15, -17, 14, 18, 1.5, 18, 0, 4, -1.500, 18, -14, 18]); c.fillStyle = '#ffd45c'; disc(c, -8, 1, 2); disc(c, -8, 9, 2); disc(c, 8, 1, 2); disc(c, 8, 9, 2); }
+        if (id === 'helmet') { c.fillStyle = '#b5823c'; c.beginPath(); c.arc(0, 6, 17, Math.PI, 0); c.fill(); R(-22, 5, 44, 6, 3, '#8a5f26'); c.fillStyle = 'rgba(255,226,120,.45)'; disc(c, 0, -5, 11); c.fillStyle = '#ffe27a'; disc(c, 0, -5, 5.5); }
+        if (id === 'bags') { line(c, [-13, -10, 13, -10], '#4a2a16', 7); R(-21, -10, 18, 25, 5, '#c98e46'); R(3, -10, 18, 25, 5, '#c98e46'); R(-21, -10, 18, 10, 4, '#a56c2c'); R(3, -10, 18, 10, 4, '#a56c2c'); R(-16, 4, 9, 6, 1, '#fff8e2'); R(8, 4, 9, 6, 1, '#fff8e2'); }
+        if (id === 'shoes') { c.strokeStyle = '#7d838c'; c.lineWidth = 9; c.beginPath(); c.arc(0, -2, 13, 2.2, 0.94); c.stroke(); c.fillStyle = '#2a2628'; [[-12, 4], [-13, -5], [-6, -14], [6, -14], [13, -5], [12, 4]].forEach(function (q) { disc(c, q[0], q[1], 1.6); }); }
+        if (id === 'bell') { c.fillStyle = '#e0a83c'; c.beginPath(); c.moveTo(-14, 11); c.quadraticCurveTo(-9, 5, -9, -4); c.quadraticCurveTo(-8, -16, 0, -16); c.quadraticCurveTo(8, -16, 9, -4); c.quadraticCurveTo(9, 5, 14, 11); c.closePath(); c.fill(); c.fillStyle = '#8a5a1e'; disc(c, 0, 14, 4); c.strokeStyle = '#b82a20'; c.lineWidth = 3; c.beginPath(); c.arc(0, -19, 4, 0, 7); c.stroke(); }
+        if (id === 'spurs') { c.strokeStyle = '#a9b0b8'; c.lineWidth = 5; c.beginPath(); c.arc(-6, 0, 12, -1.2, 1.2, true); c.stroke(); line(c, [6, 0, 12, 0], '#a9b0b8', 4); c.fillStyle = '#d5dae0'; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 4 : 9.5; c.lineTo(15 + Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.fillStyle = '#5a5e66'; disc(c, 15, 0, 2); }
+        if (id === 'swim') { c.save(); c.scale(0.85, 0.85); c._stride = 0; c.beginPath(); c.rect(-30, -30, 60, 36); c.clip(); c.translate(-9, 32); drawHorseBody(c, HORSE_COLORS[0], 0, 0, 0); c.restore(); c.strokeStyle = '#3f86a0'; c.lineWidth = 3.4; [7, 14].forEach(function (y) { c.beginPath(); c.moveTo(-23, y); for (let x = -23; x < 23; x += 11.5) c.quadraticCurveTo(x + 3, y - 5, x + 5.75, y), c.quadraticCurveTo(x + 8.6, y + 5, x + 11.5, y); c.stroke(); }); }
+        if (id === 'cleats') { c.fillStyle = '#a9d3e6'; oval(c, 0, 16, 22, 6); c.strokeStyle = '#7d838c'; c.lineWidth = 6; c.beginPath(); c.arc(0, -4, 12, 2.3, 0.84); c.stroke(); c.fillStyle = '#4a4e56'; [[-11, 4], [-12, -6], [0, -17], [12, -6], [11, 4]].forEach(function (q) { poly(c, [q[0] - 3, q[1], q[0] + 3, q[1], q[0], q[1] + 9]); }); }
+        c.restore();
+      }
+
+      // ============================================================
+      // THINGS PEOPLE HOLLER
+      // ============================================================
+      const SHOUTS = {
+        banditHits: ['Hand over that mail!', 'Gotcha, greenhorn!', 'This is OUR road!', 'That\'s a toll, partner!', 'Boo!', 'Nice hat. I want it!', 'You ride like my grandma!', 'Haw haw haw!', 'Surprise!', 'Is that letter for me?', 'Reach for the sky!', 'Going somewhere?', 'Lost, little pony?', 'Finders keepers!', 'I love letters!', 'Didn\'t see me, did ya?'],
+        riderHurt: ['Ow! My good hat!', 'Hey! Watch it!', 'You\'ll be sorry!', 'Easy, girl! Easy!', 'That is NOT your mail!', 'Ouch!', 'You rascal!', 'Well, that was rude!', 'I\'m still in the saddle!', 'Is that all you\'ve got?', 'Not the mailbag!', 'I\'m telling the sheriff!'],
+        riderHits: ['The mail must go through!', 'Special delivery!', 'Return to sender!', 'Clear the road!', 'Take a hike!', 'Not today, bandit!', 'You\'ve got mail!', 'Stamped and sealed!', 'So long, partner!', 'That\'s for the sheriff!', 'First class!', 'Try the next town!', 'Better luck next time!'],
+        banditFlees: ['Skedaddle!', 'I want my mama!', 'Not the hat!', 'Retreat! Retreat!', 'I give up!', 'My horse made me do it!', 'Yikes!', 'I was only joking!', 'Run away!', 'I never liked this job!', 'Tell no one about this!', 'Ow, my pride!', 'I\'ll be back! Maybe!', 'Wait for me, horse!', 'I should\'ve been a baker!'],
+        yeehaw: ['Yeehaw!', 'Hyah!', 'Yee-haw, girl!', 'Giddyup!', 'Ride like the wind!', 'Let \'er rip!', 'Whoo-ee!', 'Faster, faster!']
+      };
+      const bags = {};
+      function shout(kind) { if (!bags[kind] || !bags[kind].length) bags[kind] = SHOUTS[kind].slice().sort(function () { return Math.random() - 0.5; }); return bags[kind].pop(); }
+      function say(x, y, text, dark) { floats.push({ x: x, y: y, text: text, bub: true, dark: dark, life: 2.1, max: 2.1 }); }
+      function drawBubble(c, f) {
+        c.font = 'bold 15px Georgia,serif'; const w = c.measureText(f.text).width + 20, x = f.x, y = f.y;
+        c.fillStyle = f.dark ? '#3a1512' : '#fffaf0'; c.strokeStyle = f.dark ? '#ff8a7a' : '#5e2212'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - w / 2, y - 25, w, 27, 9); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(x - 6, y + 1); c.lineTo(x, y + 10); c.lineTo(x + 6, y + 1); c.closePath(); c.fill(); c.fillStyle = f.dark ? '#ffe9be' : '#3a2312'; c.fillText(f.text, x, y - 6);
+      }
+
+      // ============================================================
+      // SOUNDS: voices, bells, horns and singing, all made by the browser
+      // ============================================================
+      // A sung or shouted voice: a buzzing note shaped by three mouth resonances that glide between vowels.
+      audio.voice = function (pitch, vowels, dur, vol, when, vib) {
+        try {
+          if (this.muted || !this.ctx || this.ctx.state === 'suspended') return; const A = this.ctx, t0 = A.currentTime + (when || 0), o = A.createOscillator(), out = A.createGain(); o.type = 'sawtooth';
+          pitch.forEach(function (p, i) { if (i) o.frequency.linearRampToValueAtTime(p[1], t0 + p[0]); else o.frequency.setValueAtTime(p[1], t0); });
+          if (vib) { const l = A.createOscillator(), lg = A.createGain(); l.frequency.value = 5.4; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + dur); }
+          [[1, 1, 7], [2, 0.55, 11], [3, 0.2, 12]].forEach(function (k) { const f = A.createBiquadFilter(), g = A.createGain(); f.type = 'bandpass'; f.Q.value = k[2]; g.gain.value = k[1] * 3.2; vowels.forEach(function (v, i) { const F = v[k[0]] || 2800; if (i) f.frequency.linearRampToValueAtTime(F, t0 + v[0]); else f.frequency.setValueAtTime(F, t0); }); o.connect(f); f.connect(g); g.connect(out); });
+          out.gain.setValueAtTime(0.0001, t0); out.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.05, dur * 0.2)); out.gain.setValueAtTime(vol, t0 + dur * 0.72); out.gain.linearRampToValueAtTime(0.0001, t0 + dur); out.connect(A.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+        } catch (e) {}
+      };
+      const EE = [300, 2350, 3000], AW = [640, 980, 2600], AH = [780, 1250, 2700], OO = [360, 820, 2400], AY = [480, 1950, 2700];
+      audio.yeehaw = function () {
+        const k = 0.94 + Math.random() * 0.14;
+        this.voice([[0, 330 * k], [0.1, 560 * k], [0.34, 690 * k]], [[0].concat(EE), [0.34].concat(EE)], 0.36, 0.85);
+        this.noise(0.09, 0.05, 1800);
+        this.voice([[0, 500 * k], [0.1, 640 * k], [0.6, 250 * k]], [[0].concat(AH), [0.18].concat(AW), [0.6].concat(AW)], 0.62, 0.34, 0.38, 6);
+      };
+      audio.oof = function (low) { const k = low ? 0.55 : 1; this.voice([[0, 420 * k], [0.22, 210 * k]], [[0].concat(AW), [0.22].concat(OO)], 0.24, 0.26); };
+      audio.yikes = function () { this.voice([[0, 260], [0.12, 430], [0.4, 170]], [[0].concat(AH), [0.2].concat(AY), [0.4].concat(EE)], 0.42, 0.22); };
+      audio.churchBell = function (vol, n) {
+        try {
+          if (this.muted || !this.ctx || this.ctx.state === 'suspended') return; const A = this.ctx;
+          for (let k = 0; k < (n || 3); k++) [[0.5, 0.5, 3.4], [1, 1, 2.6], [1.19, 0.5, 2], [1.5, 0.35, 1.7], [2, 0.5, 1.4], [2.74, 0.25, 0.9], [4.07, 0.12, 0.5]].forEach(function (p) { const t0 = A.currentTime + k * 1.15, o = A.createOscillator(), g = A.createGain(); o.frequency.value = 415 * p[0]; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol * p[1] * 0.4, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[2]); o.connect(g); g.connect(A.destination); o.start(t0); o.stop(t0 + p[2] + 0.05); });
+        } catch (e) {}
+      };
+      audio.horn = function (vol, small) { // steamboat: one long, one short. Little boats toot.
+        try {
+          if (this.muted || !this.ctx || this.ctx.state === 'suspended') return; const A = this.ctx, k = small ? 2.4 : 1;
+          (small ? [[0, 0.28]] : [[0, 1.25], [1.5, 0.6]]).forEach(function (b) {
+            const t0 = A.currentTime + b[0], g = A.createGain(), f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = small ? 1500 : 850;
+            [98, 123.5, 147, 196].forEach(function (h, i) { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(h * k * 0.95, t0); o.frequency.linearRampToValueAtTime(h * k, t0 + 0.14); o.detune.value = i * 5 - 7; o.connect(f); o.start(t0); o.stop(t0 + b[1] + 0.05); });
+            g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol * 0.17, t0 + 0.12); g.gain.setValueAtTime(vol * 0.17, t0 + b[1] * 0.8); g.gain.linearRampToValueAtTime(0.0001, t0 + b[1]); f.connect(g); g.connect(A.destination);
+          });
+        } catch (e) {}
+      };
+      // The wagon folk sing in two parts: la la lai, in a swaying three.
+      const SONG = [[440, 2], [523, 1], [659, 2], [587, 1], [523, 1], [494, 1], [440, 1], [494, 3], [523, 2], [587, 1], [659, 2], [784, 1], [698, 1], [659, 1], [587, 1], [659, 3], [880, 2], [784, 1], [698, 2], [659, 1], [587, 1], [659, 1], [587, 1], [523, 3], [494, 2], [523, 1], [587, 2], [494, 1], [440, 6]];
+      audio.sing = function (vol, step) {
+        const n = SONG[step % SONG.length], d = n[1] * 0.23, V = [AH, AY, AH, OO][step % 4], up = [[0, n[0] / 2 * 0.97], [0.05, n[0] / 2]], lo = [[0, n[0] / 2 * 0.75]];
+        this.voice(up, [[0, 380, 1300, 2600], [0.05].concat(V)], d * 0.98, 0.17 * vol, 0, 3); this.voice(lo, [[0, 380, 1000, 2400], [0.05].concat(V)], d * 0.98, 0.1 * vol, 0, 2);
+        if (step % 2 === 0) this.playTone(1960, 'sine', 0.06, 0.018 * vol); return d;
+      };
+
+      // ============================================================
+      // VARDO, seen from behind (riding north) or in front (riding south)
+      // ============================================================
+      function drawVardoEnd(c, w, north) {
+        const t = performance.now() / 1000; c.save(); c.translate(w.x, w.y); c.lineCap = 'round'; c.lineJoin = 'round'; const step = Math.sin(w.wheelRot * 2.6);
+        function horse(y, front) {
+          c.save(); c.translate(0, y); c.fillStyle = 'rgba(20,12,6,.28)'; oval(c, 0, 3, 17, 6);
+          line(c, [-6, -18, -7, step * 3], '#cfc4b2', 5); line(c, [6, -18, 7, -step * 3], '#cfc4b2', 5); line(c, [-7, step * 3, -7, 2 + step * 2], '#2a1c12', 5.4); line(c, [7, -step * 3, 7, 2 - step * 2], '#2a1c12', 5.4);
+          c.fillStyle = '#f3ece0'; oval(c, 0, -25, 12, 14); c.fillStyle = '#3a2c26'; oval(c, -5, -28, 6, 8, 0.3);
+          c.strokeStyle = '#4a2a16'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, -30, 10, 9, 0, 0, 7); c.stroke();
+          if (front) { c.fillStyle = '#f3ece0'; poly(c, [-6, -36, 6, -36, 5, -54, -5, -54]); poly(c, [-6.5, -54, -4.5, -63, -1.5, -55]); poly(c, [6.5, -54, 4.500, -63, 1.500, -55]); c.beginPath(); c.moveTo(-6.4, -54); c.quadraticCurveTo(-5.6, -40, -4, -36); c.quadraticCurveTo(0, -32, 4, -36); c.quadraticCurveTo(5.6, -40, 6.4, -54); c.quadraticCurveTo(0, -60, -6.4, -54); c.fill(); c.fillStyle = '#e0a9a0'; oval(c, 0, -36.5, 4, 2.8); c.fillStyle = '#2d2420'; poly(c, [-3.5, -58, 3.5, -58, 0, -48]); animalEye(c, -4.6, -50, 1.3); animalEye(c, 4.6, -50, 1.3); }
+          else { c.fillStyle = '#2d2420'; c.beginPath(); c.moveTo(-3, -34); c.quadraticCurveTo(-6 + step, -18, -2, -5); c.quadraticCurveTo(4, -14, 3, -34); c.fill(); poly(c, [-5, -40, 5, -40, 4, -55, -4, -55]); c.fillStyle = '#f3ece0'; poly(c, [-6, -53, -4, -62, -1, -54]); poly(c, [6, -53, 4, -62, 1, -54]); }
+          c.restore();
+        }
+        if (north) horse(-54, false);
+        c.fillStyle = 'rgba(20,12,6,.32)'; oval(c, 0, 4, 40, 11);
+        [-27, 27].forEach(function (x) { c.fillStyle = '#3a2212'; c.beginPath(); c.roundRect(x - 4, -24, 8, 29, 3); c.fill(); c.fillStyle = w.trim; c.fillRect(x - 1.4, -22, 2.8, 25); c.strokeStyle = '#f2c14e'; c.lineWidth = 1.4; for (let i = 0; i < 4; i++) { const y = -21 + ((w.wheelRot * 9 + i * 7) % 25 + 25) % 25; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y); c.stroke(); } });
+        c.fillStyle = w.color; poly(c, [-31, -46, 31, -46, 24, -14, -24, -14]); c.strokeStyle = '#f2c14e'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = w.roof; c.beginPath(); c.moveTo(-37, -45); c.bezierCurveTo(-41, -88, 41, -88, 37, -45); c.closePath(); c.fill();
+        c.fillStyle = w.color; c.beginPath(); c.moveTo(-30, -45); c.bezierCurveTo(-33, -79, 33, -79, 30, -45); c.closePath(); c.fill(); c.strokeStyle = '#f2c14e'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-33.5, -45); c.bezierCurveTo(-37, -84, 37, -84, 33.5, -45); c.stroke();
+        c.fillStyle = w.trim; c.beginPath(); c.roundRect(-10, -62, 20, 46, [9, 9, 1, 1]); c.fill(); c.strokeStyle = '#f7e3b0'; c.lineWidth = 1.6; c.stroke(); c.fillStyle = '#ffdf8a'; c.beginPath(); c.roundRect(-6, -57, 12, 15, [5, 5, 1, 1]); c.fill(); c.fillStyle = '#fff6e6'; poly(c, [-6, -56, 0, -56, -5, -46]); poly(c, [6, -56, 0, -56, 5, -46]);
+        c.fillStyle = '#f2c14e'; disc(c, 6, -30, 1.6); [-20, 20].forEach(function (x) { c.lineWidth = 1.5; c.strokeStyle = '#f2c14e'; c.beginPath(); c.arc(x, -34, 4, 0, 5); c.stroke(); disc(c, x, -53, 2); });
+        if (north) { c.fillStyle = '#7a4b22'; c.fillRect(-10, -14, 20, 3.4); c.fillRect(-9, -8, 18, 3.4); c.fillRect(-8, -2, 16, 3.4); }
+        else { c.fillStyle = '#7a4b22'; c.fillRect(-22, -20, 44, 5); drawPerson(c, 0, -11, w.driver, 0.66, false, t); line(c, [-7, -26, -8, 8], '#4a2a16', 1); line(c, [7, -26, 8, 8], '#4a2a16', 1); horse(38, true); }
+        const sg = Math.sin(t * 3) * 1.5; c.fillStyle = 'rgba(255,214,92,.4)'; disc(c, 25 + sg, -40, 6); c.fillStyle = '#ffd95c'; c.fillRect(23 + sg, -44, 4, 6);
+        c.restore();
+      }
+
+      // ============================================================
+      // SMALL BOATS AND LOGS
+      // ============================================================
+      function drawRowboat(c, x, y, face, t, kind) {
+        c.save(); c.translate(x, y + Math.sin(t * 2 + x * 0.01)); c.scale(face < 0 ? -1 : 1, 1); c.lineCap = 'round'; c.strokeStyle = 'rgba(235,248,250,.6)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-58, 6); c.quadraticCurveTo(0, 13, 44, 6); c.stroke();
+        if (kind === 'raft') {
+          for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? '#8c6238' : '#a87a48'; c.beginPath(); c.roundRect(-52, -13 + i * 4.4, 104, 5, 2.4); c.fill(); }
+          c.fillStyle = '#c9a877'; c.fillRect(-32, -26, 24, 16); c.fillStyle = '#a56c2c'; c.fillRect(-32, -20, 24, 3); c.fillStyle = '#7a4b22'; c.beginPath(); c.roundRect(-4, -24, 15, 15, 3); c.fill(); line(c, [-4, -19, 11, -19], '#3a2212', 1.4); drawPerson(c, 32, -6, { skin: S2, hair: '#1a120c', hat: ['straw', '#e2c887', '#8c3b22'], coat: '#b5402f', pants: '#4a5a6e', suspenders: true }, 0.8, false, t); line(c, [42, -48, 47, 12], '#7a5230', 2.6);
+        } else {
+          drawPerson(c, -4, 5, { skin: S6, hair: '#8f8a84', hat: ['flat', '#5a7a5c', '#5a7a5c'], coat: '#e0a33a', pants: '#4a4a55', beard: true }, 0.78, false, t);
+          c.fillStyle = '#3c6a8a'; c.beginPath(); c.moveTo(-40, -9); c.quadraticCurveTo(0, -3, 46, -12); c.quadraticCurveTo(36, 9, 18, 9); c.lineTo(-24, 9); c.quadraticCurveTo(-38, 7, -40, -9); c.fill(); c.strokeStyle = '#f7ecd2'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-40, -9); c.quadraticCurveTo(0, -3, 46, -12); c.stroke(); const r = Math.sin(t * 3.4) * 14; line(c, [2, -10, 10 + r, 13], '#a87a48', 2.8); c.fillStyle = '#c9a877'; oval(c, 12 + r, 15, 6, 2.6, 0.4);
+        }
+        c.restore();
+      }
+      function drawLog(c, x, y, a, t) { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = 'rgba(235,248,250,.6)'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, 44, 15, 0, 0, 7); c.stroke(); c.fillStyle = '#5e3f22'; c.beginPath(); c.roundRect(-36, -9, 72, 18, 8); c.fill(); c.fillStyle = '#7a5430'; c.beginPath(); c.roundRect(-34, -8, 68, 9, 5); c.fill(); c.fillStyle = '#d9b27a'; oval(c, 34, 0, 5, 8.6); c.strokeStyle = '#a87a48'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(34, 0, 2.6, 4.8, 0, 0, 7); c.stroke(); line(c, [-22, 3, 12, 3], '#4a2e18', 1.2); c.restore(); }
+      const FLOAT_HIT = { boat: [128, 40], raft: [62, 24], row: [54, 22], log: [42, 26] };
+      function drawSwim(c, x, y, k, t, draw) { // hide what is under water, then ring the rider with ripples
+        c.save(); c.beginPath(); c.rect(x - 120, y - 170, 240, 170 + 3); c.clip(); c.translate(0, 25 * k); draw(); c.restore();
+        c.strokeStyle = 'rgba(240,250,252,' + 0.85 * k + ')'; c.lineWidth = 2.6; [0, 1].forEach(function (i) { const q = (t * 0.9 + i * 0.5) % 1; c.globalAlpha = 1 - q * 0.8; c.beginPath(); c.ellipse(x, y + 2, 30 + q * 20, 8 + q * 6, 0, 0, 7); c.stroke(); }); c.globalAlpha = 1; c.fillStyle = 'rgba(90,163,184,' + 0.55 * k + ')'; oval(c, x, y + 3, 30, 6.5);
+      }
+
+      // ============================================================
+      // ROADS: each has its own width and surface
+      // ============================================================
+      const SURFACE = { wagon: 1.24, dirt: 1.19, trail: 1.1, plank: 1.24, cobble: 1.24, gravel: 1.21, rail: 1.2, wash: 1.12, snow: 1.18 };
+      function roadColors(st) { const r = MAP.road; return { plank: ['#5a4026', '#8f6c44'], cobble: ['#7d7466', '#aca08c'], gravel: ['#7d6e62', '#b3a394'], wash: ['#d8b67c', '#ecd6a8'], snow: ['#a9b2ba', '#d4d2ce'] }[st] || [r[1], r[2]]; }
+      function dressRoad(R) { // evenly spaced marks along the road: planks, stones, rails, tufts
+        const gap = { plank: 13, rail: 17, cobble: 13, gravel: 20, trail: 22, wash: 30 }[R.st] || 34; R.marks = []; let left = 0;
+        for (let i = 0; i < R.length - 1; i++) { const a = R[i], b = R[i + 1], l = dist(a.x, a.y, b.x, b.y), an = Math.atan2(b.y - a.y, b.x - a.x); while (left < l) { R.marks.push({ x: a.x + (b.x - a.x) * left / l, y: a.y + (b.y - a.y) * left / l, a: an, r: rand(), q: rand() }); left += gap; } left -= l; }
+      }
+      function drawRoads(c, see) {
+        const L = ROADS.slice().sort(function (a, b) { return a.w - b.w; });
+        L.forEach(function (R) { c.strokeStyle = 'rgba(' + MAP.road[0] + ',' + (R.st === 'trail' || R.st === 'wash' ? 0.2 : 0.4) + ')'; c.lineWidth = R.w + (R.w > 100 ? 30 : 16); c.stroke(R.path); });
+        L.forEach(function (R) { c.strokeStyle = roadColors(R.st)[0]; c.lineWidth = R.w + 6; c.stroke(R.path); });
+        L.forEach(function (R) {
+          const top = roadColors(R.st)[1], w = R.w; c.strokeStyle = top; c.lineWidth = w - (w > 80 ? 10 : 5); c.stroke(R.path);
+          if (R.st === 'wagon' || R.st === 'dirt' || R.st === 'snow') { c.strokeStyle = 'rgba(' + MAP.road[0] + ',.3)'; c.lineWidth = w * 0.52; c.stroke(R.path); c.strokeStyle = top; c.lineWidth = w * 0.52 - 13; c.stroke(R.path); }
+        });
+        L.forEach(function (R) {
+          const w = R.w; R.marks.forEach(function (m) {
+            if (!see(m.x, m.y, 90)) return; c.save(); c.translate(m.x, m.y); c.rotate(m.a); const h = w / 2;
+            if (R.st === 'plank') { c.fillStyle = m.r > 0.5 ? '#a5804f' : '#96713f'; c.fillRect(-5.5, -h + 3 + m.q * 4, 11, w - 8 - m.r * 5); c.fillStyle = 'rgba(50,30,14,.35)'; disc(c, 0, -h + 11, 1.4); disc(c, 0, h - 11, 1.4); }
+            else if (R.st === 'rail') { c.fillStyle = '#5e4128'; c.fillRect(-4, -24, 8, 48); c.fillStyle = '#6b7078'; c.fillRect(-9, -17, 19, 3.6); c.fillRect(-9, 13.4, 19, 3.6); c.fillStyle = '#c9ced6'; c.fillRect(-9, -17, 19, 1.2); c.fillRect(-9, 13.4, 19, 1.2); }
+            else if (R.st === 'cobble') { const n = Math.floor(w / 15); for (let i = 0; i < n; i++) { const s = (m.r * 7 + i * 0.37 + (i % 3) * 0.21) % 1; c.fillStyle = ['#c4b9a4', '#968b7a', '#b8ab94', '#a59a86'][Math.floor(s * 4)]; c.beginPath(); c.roundRect(-5.5 + (i % 2) * 5, -h + 7 + i * 15, 10, 11.5, 4); c.fill(); } }
+            else if (R.st === 'gravel') { for (let i = 0; i < 4; i++) { const s = (m.r * 9 + i * 0.29) % 1, u = (m.q * 7 + i * 0.41) % 1; c.fillStyle = i % 2 ? '#8f8072' : '#d0c2b2'; oval(c, s * 18 - 9, (u - 0.5) * (w - 16), 3, 2); } }
+            else if (R.st === 'trail') { c.fillStyle = 'rgba(' + MAP.road[0] + ',.45)'; oval(c, 0, m.r > 0.5 ? 5 : -5, 3.6, 2.4); if (m.q > 0.62) { c.fillStyle = MAP.id === 'forest' || MAP.id === 'river' ? '#6f9450' : (MAP.id === 'pass' ? '#f8fbfd' : '#a8906a'); oval(c, 4, (m.r > 0.5 ? 1 : -1) * (h - 1), 7, 5); } }
+            else if (R.st === 'wash') { c.strokeStyle = 'rgba(176,132,76,.4)'; c.lineWidth = 2; c.beginPath(); const y = (m.r - 0.5) * (w - 30); c.moveTo(-16, y); c.quadraticCurveTo(-6, y - 6, 2, y); c.quadraticCurveTo(10, y + 6, 20, y); c.stroke(); }
+            else if (m.q > 0.55) { c.fillStyle = MAP.id === 'pass' ? '#f8fbfd' : (MAP.id === 'desert' || MAP.id === 'mining' ? 'rgba(90,62,36,.3)' : '#86a35a'); const y = m.q > 0.8 ? 0 : (m.r > 0.5 ? 1 : -1) * (h - 3); oval(c, 0, y, y ? 11 : 6, y ? 5 : 2.6); }
+            c.restore();
+          });
+        });
+      }
+      // How far outside the nearest road edge you are, on the scale the old 122-wide roads used.
+      function roadGap(x, y) { let b = Infinity, best = null; for (let i = 0; i < ROADS.length; i++) { const R = ROADS[i], B = R.box; if (x < B[0] - 500 && b < 500 || x > B[2] + 500 && b < 500) continue; const d = distToLine([R], x, y) - (R.w - 122) / 2; if (d < b) { b = d; best = R; } } roadGap.road = best; return b; }
+
+      // ============================================================
+      // BUILDINGS: moved clear of the roads, and solid
+      // ============================================================
+      const walls = [];
+      function placeBuildings(dBank) {
+        walls.length = 0;
+        const clear = function (x, y, b, mill, m) { // the whole picture of the building, roof included, must miss every road and river
+          const w = b.w / 2 + 6, h = b.kind === 'windmill' ? 44 : b.h + 16;
+          for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++) { const px = x - w + w * 2 * i / 4, py = y + 6 - (h + 6) * j / 3; if (roadGap(px, py) < 61 + m) return false; if (dBank(px, py) < (mill ? -30 : 26)) return false; }
+          return !walls.some(function (q) { return Math.abs(q.x - x) < q.hw + w + 8 && y - h < q.y + 22 && y + 22 > q.y - q.full; });
+        };
+        TOWNS.forEach(function (t) { t.buildings.forEach(function (b) {
+          if (b.ox === undefined) { b.ox = b.dx; b.oy = b.dy; } let best = null, bs = Infinity; const mill = b.kind === 'watermill';
+          for (let m = 9; m >= 3 && !best; m -= 6) for (let r = 0; r <= 420; r += 14) { if (r > bs) break; for (let k = 0; k < (r ? 28 : 1); k++) { const a = k / 28 * 6.2832, dx = b.ox + Math.cos(a) * r, dy = b.oy + Math.sin(a) * r * 0.85, x = t.x + dx, y = t.y + dy; if (Math.abs(dx) < b.w / 2 + 40 && dy > -30 && dy < b.h + 40) continue; if (x < 90 || y < 160 || x > MAP.w - 200 || y > MAP.h - 60) continue; const wet = mill ? Math.abs(dBank(x - b.w / 2 - 14, y - 20)) : 0; if (mill && wet > 14) continue; const s = r + Math.hypot(dx, dy) * 0.35 + (dy > 30 ? 26 : 0); if (s < bs && clear(x, y, b, mill, m)) { bs = s; best = [dx, dy]; } } }
+          if (!best && mill) best = null; b.off = !best; if (!best) { best = [b.ox, b.oy]; } b.dx = Math.round(best[0]); b.dy = Math.round(best[1]);
+          const tent = b.kind === 'tent' || b.kind === 'mine'; walls.push({ x: t.x + b.dx, y: t.y + b.dy, hw: b.kind === 'windmill' ? 24 : b.w / 2, deep: b.kind === 'windmill' ? 14 : Math.max(26, b.h * (tent ? 0.55 : 0.8)), full: b.kind === 'windmill' ? 44 : b.h + 20, b: b });
+        }); });
+      }
+      function nearWall(x, y, m) { return walls.some(function (q) { return Math.abs(q.x - x) < q.hw + m && y < q.y + m && y > q.y - q.full - m; }); }
+      function bumpWalls(o, rx, up, down) { // slide along a wall instead of passing through
+        for (let i = 0; i < walls.length; i++) {
+          const q = walls[i], L = q.x - q.hw - rx, R = q.x + q.hw + rx, T = q.y - q.deep - up, B = q.y + down; if (o.x <= L || o.x >= R || o.y <= T || o.y >= B) continue;
+          const l = o.x - L, r = R - o.x, t = o.y - T, b = B - o.y, m = Math.min(l, r, t, b);
+          if (m === l) { o.x = L; if (o.vx > 0) o.vx = 0; } else if (m === r) { o.x = R; if (o.vx < 0) o.vx = 0; } else if (m === t) { o.y = T; if (o.vy > 0) o.vy = 0; } else { o.y = B; if (o.vy < 0) o.vy = 0; }
+        }
+      }
+
+      // ============================================================
       // WEATHER: each map has its own. A spell blows in, stays a while, and clears.
       // ============================================================
       const WEATHERS = {
@@ -2117,7 +2357,7 @@
         thunder: { label: 'Thunderstorm', warn: 'Thunder! Move away from the glowing rings.', fog: '52,56,80', a: 0.5, wind: 0, off: 0.85, rain: 0.8, bolts: true },
         rain: { label: 'Rain', warn: 'Here comes the rain! Watch out for deep mud.', fog: '70,88,92', a: 0.4, wind: 0, off: 0.88, rain: 1 },
         fog: { label: 'Fog', warn: 'Fog is rolling in. Follow the road and the arrow.', fog: '222,230,224', a: 0.88, wind: 0, off: 1 },
-        flood: { label: 'Flood', warn: 'Heavy rain! The creeks are flooding. Use the bridges!', fog: '66,84,96', a: 0.42, wind: 0, off: 0.85, rain: 1.3 },
+        flood: { label: 'Flood', warn: 'Heavy rain! The creeks are flooding and the water is fast.', fog: '66,84,96', a: 0.42, wind: 0, off: 0.85, rain: 1.3 },
         blizzard: { label: 'Blizzard', warn: 'Blizzard! Stay on the road until it passes.', fog: '236,243,250', a: 0.92, wind: -30, off: 0.68, snow: 1 }
       };
       const wx = { kind: null, on: false, w: 0, t: 20, n: 0, wet: 0 };
@@ -2154,9 +2394,9 @@
 
       function hurt(x, y, msg) {
         if (player.invulnTimer > 0) return false;
-        const d = dist(x, y, player.x, player.y) || 1, kb = saveData.powerups.stirrups ? 160 : 290;
+        const d = dist(x, y, player.x, player.y) || 1, kb = 290;
         player.invulnTimer = 2; hitSinceDelivery = true; sinceHeal = 0; player.vx = (player.x - x) / d * kb; player.vy = (player.y - y) / d * kb; audio.playHit();
-        if (player.shield > 0) { player.shield -= 1; showToast('Your iron stirrups blocked it!'); return false; }
+        if (player.shield > 0) { player.shield -= 1; showToast('Your leather vest blocked it!'); return false; }
         player.hearts -= 1; addFloat(player.x, player.y - 84, '-1 heart', '#ff8a7a');
         if (player.hearts <= 0) { updateHUD(); loseAllHearts(); return true; }
         if (player.hearts === 1) showToast('One heart left! Follow the red heart to town.'); else if (msg) showToast(msg);
@@ -2169,14 +2409,16 @@
           const s = hz.snakes[i], d = dist(s.x, s.y, player.x, player.y); if (s.cd > 0) s.cd -= dt;
           s.up += ((d < 165 && s.cd <= 0 ? 1 : 0) - s.up) * Math.min(1, dt * 7);
           if (d < 165 && s.cd <= 0) { s.f = player.x > s.x ? 1 : -1; s.rt = (s.rt || 0) - dt; if (s.rt <= 0) { s.rt = 0.5; audio.noise(0.28, 0.05 * (1 - d / 200), 5200); tip('snake', 'A rattlesnake! Hear the rattle? Ride around it.'); } }
-          if (d < 34 && s.cd <= 0) { s.cd = 4; if (hurt(s.x, s.y, 'Snakebite! Listen for the rattle.')) return true; }
+          if (lvl('boots') < 3 && d < [34, 25, 25][lvl('boots')] && s.cd <= 0) { s.cd = 4; if (lvl('boots') === 2) { player.slowTimer = 1; addFloat(player.x, player.y - 84, 'Good boots!', '#fff3cf'); } else if (hurt(s.x, s.y, 'Snakebite! Listen for the rattle.')) return true; }
         }
         // bears: roomy when you are far off, grumpy up close
         for (let i = 0; i < critters.length; i++) {
           const b = critters[i]; if (b.k !== 'bear') continue; const d = dist(b.x, b.y, player.x, player.y);
           if (b.leave > 0) { b.leave -= dt; continue; }
-          if (d < 165) { b.face = player.x - b.x; b.pose = 'idle'; b.vx = b.vy = 0; b.t = 0.6; b.growl = (b.growl || 0) - dt; if (b.growl <= 0) { b.growl = 1.6; addFloat(b.x, b.y - 48, 'Grrr!', '#ffd9a0'); audio.playTone(82, 'sawtooth', 0.4, 0.07, 58); tip('bear', 'That bear wants more room. Ride around it!'); } }
-          if (d < 50) { const a = Math.atan2(b.y - player.y, b.x - player.x); b.leave = 3; b.pose = 'run'; b.t = 2; b.vx = Math.cos(a) * 120; b.vy = Math.sin(a) * 100; if (hurt(b.x, b.y, 'Too close to the bear!')) return true; }
+          const room = [165, 125, 90, 165][lvl('bell')];
+          if (lvl('bell') === 3 && d < 190) { const a = Math.atan2(b.y - player.y, b.x - player.x); b.leave = 1; b.pose = 'walk'; b.t = 1; b.vx = Math.cos(a) * 95; b.vy = Math.sin(a) * 80; continue; }
+          if (d < room) { b.face = player.x - b.x; b.pose = 'idle'; b.vx = b.vy = 0; b.t = 0.6; b.growl = (b.growl || 0) - dt; if (b.growl <= 0) { b.growl = 1.6; addFloat(b.x, b.y - 48, 'Grrr!', '#ffd9a0'); audio.playTone(82, 'sawtooth', 0.4, 0.07, 58); tip('bear', 'That bear wants more room. Ride around it!'); } }
+          if (d < [50, 42, 34, 0][lvl('bell')]) { const a = Math.atan2(b.y - player.y, b.x - player.x); b.leave = 3; b.pose = 'run'; b.t = 2; b.vx = Math.cos(a) * 120; b.vy = Math.sin(a) * 100; if (hurt(b.x, b.y, 'Too close to the bear!')) return true; }
         }
         // rockslides and snowslides roll from a nearby peak toward the road ahead of you
         if (MAP.slides) {
@@ -2194,8 +2436,14 @@
             s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += dt * 9 * Math.sign(s.vx || 1); s.vz -= 500 * dt; s.z += s.vz * dt; if (s.z < 0) { s.z = 0; s.vz = 70 + Math.random() * 60; } if (s.snow) s.r += dt * 4;
             if (Math.random() < dt * 24) dust.push({ x: s.x, y: s.y, r: 4 + Math.random() * 5, life: 0.5, max: 0.5, c: s.snow ? '#ffffff' : '#cdb196' });
             const hit = dist(s.x, s.y, player.x, player.y) < s.r + 15;
-            if (hit || s.life <= 0) { for (let k = 0; k < 7; k++) dust.push({ x: s.x + (Math.random() - 0.5) * 24, y: s.y + (Math.random() - 0.5) * 16, r: 6, life: 0.6, max: 0.6, c: s.snow ? '#ffffff' : '#b89c84' }); hz.slides.splice(i, 1); if (hit && !safe && hurt(s.x, s.y, s.snow ? 'Bonk! Watch for snowballs near the peaks.' : 'Ouch! Watch for boulders near the peaks.')) return true; }
+            if (hit || s.life <= 0) { for (let k = 0; k < 7; k++) dust.push({ x: s.x + (Math.random() - 0.5) * 24, y: s.y + (Math.random() - 0.5) * 16, r: 6, life: 0.6, max: 0.6, c: s.snow ? '#ffffff' : '#b89c84' }); hz.slides.splice(i, 1); if (hit && hz.helm > 0 && !safe) { hz.helm -= 1; addFloat(player.x, player.y - 84, 'Bonk! Good helmet!', '#fff3cf'); audio.playTone(620, 'triangle', 0.15, 0.1, 480); } else if (hit && !safe && hurt(s.x, s.y, s.snow ? 'Bonk! Watch for snowballs near the peaks.' : 'Ouch! Watch for boulders near the peaks.')) return true; }
           }
+        }
+        // boats and logs: they toot, and they do not stop
+        for (let i = 0; i < floaters.length; i++) {
+          const f = floaters[i], H = FLOAT_HIT[f.k]; if (!H) continue; const p = floaterPos(f), dx = p.x - player.x, dy = p.y - player.y, d = Math.hypot(dx, dy); f.toot = (f.toot || 0) - dt;
+          if (f.k !== 'log' && f.toot <= 0 && d < (f.k === 'boat' ? 700 : 330)) { f.toot = f.k === 'boat' ? 11 : 7; audio.horn(clamp(1.1 - d / 700, 0.15, 1), f.k !== 'boat'); addFloat(p.x, p.y - (f.k === 'boat' ? 140 : 62), f.k === 'boat' ? 'TOOOOT!' : 'Toot toot!', '#fff3cf'); }
+          if (player.swim > 0.3 && Math.abs(dx) < H[0] && Math.abs(dy) < H[1] && player.invulnTimer <= 0) { say(player.x, player.y - 100, f.k === 'log' ? 'Timber!' : 'Boat! Boat!'); audio.oof(); if (hurt(player.x + dx * 0.12, p.y + (Math.abs(dy) < 2 ? -4 : 0), f.k === 'log' ? 'Bonked by a log! Swim between them.' : 'A boat bumped you! Wait for a gap, then swim.')) return true; }
         }
         // lightning: a ring glows on the ground for over a second before it strikes
         const W = WEATHERS[wx.kind]; if (hz.flash > 0) hz.flash -= dt;
@@ -2240,8 +2488,8 @@
         const each = function (n, sx, sy, f) { for (let i = 0; i < n; i++) { const x = (((i * 137.5 + t * sx * (0.8 + (i % 5) * 0.1) - vx * 0.9) % (W + 80)) + W + 80) % (W + 80) - 40, y = (((i * 91.7 + t * sy * (0.8 + (i % 7) * 0.07) - vy * 0.9) % (H + 60)) + H + 60) % (H + 60) - 30; f(x, y, i); } };
         const area = W * H / 520000;
         if (K && w > 0.02) {
-          const g = c.createRadialGradient(px, py, 95, px, py, 95 + 330 * (1.5 - w * 0.6)); const thick = K.a > 0.6;
-          g.addColorStop(0, 'rgba(' + K.fog + ',' + (thick ? 0.08 : K.a * 0.6) * w + ')'); g.addColorStop(0.45, 'rgba(' + K.fog + ',' + (thick ? K.a * 0.55 : K.a * 0.85) * w + ')'); g.addColorStop(1, 'rgba(' + K.fog + ',' + K.a * w + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+          const see = lvl('goggles'), A = K.a * (1 - see * 0.2), g = c.createRadialGradient(px, py, 95 + see * 55, px, py, 95 + see * 110 + 330 * (1.5 - w * 0.6)), thick = K.a > 0.6;
+          g.addColorStop(0, 'rgba(' + K.fog + ',' + (thick ? 0.08 : A * 0.6) * w + ')'); g.addColorStop(0.45, 'rgba(' + K.fog + ',' + (thick ? A * 0.55 : A * 0.85) * w + ')'); g.addColorStop(1, 'rgba(' + K.fog + ',' + A * w + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H);
         }
         if (K && K.rain) { c.strokeStyle = 'rgba(205,226,240,.6)'; c.lineWidth = 1.6; c.beginPath(); each(Math.round(150 * K.rain * w * area), -260, 980, function (x, y) { c.moveTo(x, y); c.lineTo(x + 5, y - 19); }); c.stroke(); }
         if (K && wx.kind === 'dust') { c.strokeStyle = 'rgba(244,214,164,.5)'; c.lineWidth = 2; c.beginPath(); each(Math.round(80 * w * area), 760, 40, function (x, y, i) { c.moveTo(x, y); c.quadraticCurveTo(x - 24, y - 5, x - 50 - i % 5 * 9, y + 2); }); c.stroke(); }
@@ -2252,7 +2500,7 @@
       // ============================================================
       // SAVE
       // ============================================================
-      const SAVE_KEY = 'pony_express_save_v4';
+      const SAVE_KEY = 'pony_express_save_v4'; // powerups holds the level you own of each upgrade
       const saveData = {
         cash: 0, unlockedOutfits: ['classic'], equippedOutfit: 'classic', powerups: {},
         ride: 'timed', level: 1, maxLevel: 1, rider: 'classic', horse: 'chestnut'
@@ -2263,6 +2511,7 @@
           const p = raw ? JSON.parse(raw) : null;
           if (!p || typeof p !== 'object') return;
           Object.keys(saveData).forEach(function (k) { if (p[k] !== undefined && p[k] !== null) saveData[k] = p[k]; });
+          Object.keys(saveData.powerups).forEach(function (k) { saveData.powerups[k] = Number(saveData.powerups[k]) || 0; }); // older saves stored true or false
           saveData.cash = Math.max(0, Math.floor(Number(saveData.cash) || 0));
           saveData.maxLevel = Math.max(1, Math.floor(Number(saveData.maxLevel) || 1));
           saveData.level = clamp(Math.floor(Number(saveData.level) || 1), 1, Math.max(MAPS.length, saveData.maxLevel));
@@ -2323,36 +2572,36 @@
         const map = MAPS[(n - 1) % MAPS.length], lap = Math.floor((n - 1) / MAPS.length);
         return {
           n: n, map: map, lap: lap,
-          quota: map.quota + lap, bandits: Math.min(20, map.bandits + lap * 3),
-          speed: Math.min(190, map.banditSpeed + lap * 6),
+          quota: map.quota + lap, bandits: Math.min(24, map.bandits + lap * 3),
+          speed: Math.min(215, map.banditSpeed + lap * 11),
           time: Math.round((map.time + lap * map.time / map.quota) * Math.max(0.8, 1 - lap * 0.06) / 5) * 5,
           pay: map.pay * (1 + lap * 0.2)
         };
       }
 
-      const ROAD_WIDTH = 122, ROAD_HALF = ROAD_WIDTH * 0.56, TOWN_SAFE = 200;
+      const ROAD_WIDTH = 122, ROAD_HALF = ROAD_WIDTH * 0.56, TOWN_SAFE = 235;
       let LV = null, MAP = null, TOWNS = [], ROADS = [], RIVERS = [];
       const patches = [], rocks = [], trees = [], cacti = [], bits = [], bridges = [], fields = [];
-      let roadPath = null;
 
       function linePath(L) { const p = new Path2D(); L.forEach(function (q, i) { if (i) p.lineTo(q.x, q.y); else p.moveTo(q.x, q.y); }); return p; }
 
       function buildMap(n) {
         LV = levelInfo(n); MAP = LV.map; TOWNS = MAP.towns;
-        ROADS = MAP.roads.map(function (r) { return sampleCatmullRom(r, 12); });
-        RIVERS = (MAP.rivers || []).map(function (r) { const L = sampleCatmullRom(r.pts, 10); return { half: r.half, boat: r.boat, line: L, path: linePath(L) }; });
-        roadPath = new Path2D(); ROADS.forEach(function (r) { roadPath.addPath(linePath(r)); });
+        rngSeed = 77 + n;
+        ROADS = MAP.roads.map(function (r, i) { const R = sampleCatmullRom(r, 12); R.w = MAP.looks[i][0]; R.st = MAP.looks[i][1]; R.path = linePath(R); R.box = [1e9, 1e9, -1e9, -1e9]; R.forEach(function (p) { R.box = [Math.min(R.box[0], p.x), Math.min(R.box[1], p.y), Math.max(R.box[2], p.x), Math.max(R.box[3], p.y)]; }); dressRoad(R); return R; });
+        RIVERS = (MAP.rivers || []).map(function (r) { const L = sampleCatmullRom(r.pts, 10); return { half: r.half, boat: r.boat, logs: r.logs, line: L, path: linePath(L) }; });
         [patches, rocks, trees, cacti, bits, bridges, fields].forEach(function (a) { a.length = 0; });
         rngSeed = 1860 + n * 77;
         const W = MAP.w, H = MAP.h, G = MAP.gen, id = MAP.id;
-        const dRoad = function (x, y) { return distToLine(ROADS, x, y); };
+        const dRoad = roadGap;
         const dRiver = function (x, y) { let b = 9999; RIVERS.forEach(function (r) { b = Math.min(b, distToLine([r.line], x, y) - r.half); }); return b; }; // distance to the bank
         const inTown = function (x, y, r) { return TOWNS.some(function (t) { return dist(x, y, t.x, t.y - 30) < r; }); };
 
+        placeBuildings(dRiver);
         for (let i = 0; i < 90; i++) patches.push({ x: rand() * W, y: rand() * H, r: 200 + rand() * 330, c: MAP.patches[Math.floor(rand() * MAP.patches.length)] });
 
         for (let i = 0; i < 700 && fields.length < (G.fields || 0); i++) { // wheat and vegetable rows
-          const x = 200 + rand() * (W - 400), y = 200 + rand() * (H - 400); if (dRoad(x, y) < 205 || inTown(x, y, 330) || dRiver(x, y) < 150 || fields.some(function (f) { return Math.abs(f.x - x) < 240 && Math.abs(f.y - y) < 160; })) continue;
+          const x = 200 + rand() * (W - 400), y = 200 + rand() * (H - 400); if (dRoad(x, y) < 205 || inTown(x, y, 330) || nearWall(x, y, 170) || dRiver(x, y) < 150 || fields.some(function (f) { return Math.abs(f.x - x) < 240 && Math.abs(f.y - y) < 160; })) continue;
           fields.push({ x: x, y: y, w: 100 + rand() * 12, h: 60 + rand() * 12, k: Math.floor(rand() * 3) });
         }
         const inField = function (x, y) { return fields.some(function (f) { return Math.abs(f.x - x) < f.w + 40 && Math.abs(f.y - y) < f.h + 40; }); };
@@ -2360,13 +2609,13 @@
           const x = 90 + rand() * (W - 180), y = 150 + rand() * (H - 220);
           let type = 'boulder', r = 14 + rand() * 18;
           if (rand() < G.peak) { type = G.mesa ? 'mesa' : 'peak'; r = 44 + rand() * 50; }
-          if (dRoad(x, y) < r + 92 || inTown(x, y, 200 + r) || dRiver(x, y) < r + 24 || inField(x, y)) continue;
+          if (dRoad(x, y) < r + 92 || inTown(x, y, 200 + r) || nearWall(x, y, r + 30) || dRiver(x, y) < r + 24 || inField(x, y)) continue;
           if (rocks.some(function (q) { return dist(x, y, q.x, q.y) < r + q.r + 24; })) continue;
           rocks.push({ x: x, y: y, r: r, type: type, moss: id === 'forest' || id === 'river', snow: id === 'pass' ? 2 : rand() > 0.35, h: type === 'mesa' ? r * (0.85 + rand() * 0.4) : r * (type === 'peak' ? 1.25 + rand() * 0.45 : 0.9 + rand() * 0.3) });
         }
         for (let i = 0; i < G.tree; i++) {
           const x = 60 + rand() * (W - 120), y = 100 + rand() * (H - 160);
-          if (dRoad(x, y) < ROAD_HALF + 38 || inTown(x, y, 190) || dRiver(x, y) < 36 || inField(x, y)) continue;
+          if (dRoad(x, y) < ROAD_HALF + 38 || inTown(x, y, 190) || nearWall(x, y, 44) || dRiver(x, y) < 36 || inField(x, y)) continue;
           if (trees.some(function (q) { return dist(x, y, q.x, q.y) < 46; })) continue;
           if (rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 24; })) continue;
           const pine = rand() < G.pine;
@@ -2374,21 +2623,21 @@
         }
         for (let i = 0; i < G.cactus; i++) {
           const x = 80 + rand() * (W - 160), y = 90 + rand() * (H - 150);
-          if (dRoad(x, y) < ROAD_HALF + 28 || inTown(x, y, 185)) continue;
+          if (dRoad(x, y) < ROAD_HALF + 28 || inTown(x, y, 185) || nearWall(x, y, 36)) continue;
           if (rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 26; })) continue;
           cacti.push({ x: x, y: y, scale: 0.8 + rand() * 0.55, arms: rand() > 0.3 ? 2 : 1, type: rand() > 0.68 ? 'pear' : 'tall' });
         }
         for (let i = 0; i < W * H / 26000; i++) {
-          const x = rand() * W, y = rand() * H; if (dRoad(x, y) < ROAD_HALF + 6 || dRiver(x, y) < 18 || inField(x, y)) continue;
+          const x = rand() * W, y = rand() * H; if (dRoad(x, y) < ROAD_HALF + 6 || nearWall(x, y, 16) || dRiver(x, y) < 18 || inField(x, y)) continue;
           bits.push({ x: x, y: y, k: Math.floor(rand() * 4), s: 0.8 + rand() * 0.6 });
         }
-        placeHazards(function (x, y, t) { return !(MAP.entrance && dist(x, y, MAP.entrance.x, MAP.entrance.y) < 520) && !inTown(x, y, t) && dRiver(x, y) > 40 && !inField(x, y) && !rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 34; }); }, dRoad);
+        placeHazards(function (x, y, t) { return !(MAP.entrance && dist(x, y, MAP.entrance.x, MAP.entrance.y) < 520) && !inTown(x, y, t) && !nearWall(x, y, 60) && dRiver(x, y) > 40 && !inField(x, y) && !rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 34; }); }, dRoad);
         RIVERS.forEach(function (V) { const RIVER = V.line; ROADS.forEach(function (R) {
           for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < RIVER.length - 1; j++) {
             const a = R[i], b = R[i + 1], c = RIVER[j], d = RIVER[j + 1];
             const den = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x); if (!den) continue;
             const t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / den, u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / den;
-            if (t >= 0 && t < 1 && u >= 0 && u < 1) bridges.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, a: Math.atan2(b.y - a.y, b.x - a.x), l: V.half + 40 });
+            if (t >= 0 && t < 1 && u >= 0 && u < 1) bridges.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, a: Math.atan2(b.y - a.y, b.x - a.x), l: V.half + 40, w: R.w });
           }
         }); });
       }
@@ -2429,20 +2678,21 @@
           if (TOWNS.some(function (t) { return dist(x, y, t.x, t.y) < 420; }) || (MAP.entrance && dist(x, y, MAP.entrance.x, MAP.entrance.y) < 700)) continue;
           const gap = guard < 500 ? 430 : 250;
           if (bandits.some(function (b) { return dist(x, y, b.homeX, b.homeY) < gap; }) || rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 40; })) continue;
-          bandits.push({ x: x, y: y, homeX: x, homeY: y, facingX: 1, speed: 0, gallopPhase: rand() * 6, patrol: rand() * 6, state: 'patrol', stun: 0, fx: 0, fy: 0 });
+          bandits.push({ x: x, y: y, homeX: x, homeY: y, facingX: 1, speed: 0, gallopPhase: rand() * 6, patrol: rand() * 6, state: 'patrol', stun: 0, fx: 0, fy: 0, vx: 0, vy: 0, turn: 0, swim: 0 });
           campfires.push({ x: x - 18, y: y + 16, phase: rand() * 6 });
         }
-        RIVERS.forEach(function (R) { if (R.boat) floaters.push({ k: 'boat', r: R, s: 8, dir: 1, sp: 0.42, off: 28 }); });
+        RIVERS.forEach(function (R) { if (R.boat) floaters.push({ k: 'boat', r: R, s: 8, dir: 1, sp: 0.62, off: 30 }); if (R.boat) (MAP.craft || []).forEach(function (k, i) { floaters.push({ k: k, r: R, s: 6 + i * 11 + Math.random() * 6, dir: i % 2 ? -1 : 1, sp: k === 'row' ? 1.05 : 0.8, off: [-92, 96, -46, -112][i % 4] }); }); for (let i = 0; i < (R.logs || 0); i++) floaters.push({ k: 'log', r: R, s: i * (R.line.length - 2) / R.logs, dir: 1, sp: 1.1, off: 0, side: (i % 3 - 1) * 24 }); });
+        const wide = ROADS.filter(function (R) { return R.w >= 88 && R.length > 45 && R.st !== 'wash'; });
         for (let i = 0; i < MAP.wagons; i++) {
-          const R = ROADS[i % ROADS.length], idx = Math.floor((0.3 + 0.4 * rand()) * (R.length - 1)), v = VARDOS[i % 4];
-          wagons.push({ road: R, seg: idx, dir: i % 2 ? -1 : 1, x: R[idx].x, y: R[idx].y + 58, facingX: 1, wheelRot: 0, cooldown: 0, color: v.color, roof: v.roof, trim: v.trim, driver: v.driver });
+          const R = wide[i % wide.length], idx = Math.floor((0.3 + 0.4 * rand()) * (R.length - 1)), v = VARDOS[i % 4];
+          wagons.push({ road: R, seg: idx, dir: i % 2 ? -1 : 1, x: R[idx].x, y: R[idx].y + 58, facingX: 1, wheelRot: 0, cooldown: 0, ang: null, lane: Math.min(54, R.w * 0.36), view: 'side', color: v.color, roof: v.roof, trim: v.trim, driver: v.driver });
         }
         Object.keys(MAP.animals).forEach(function (k) {
           for (let i = 0; i < MAP.animals[k]; i++) {
             if (k === 'duck') { const R = RIVERS[i % 3 ? 0 : 1 + i % 2] || RIVERS[0]; floaters.push({ k: k, r: R, s: 4 + Math.random() * (R.line.length - 9), off: (Math.random() - 0.5) * R.half * 1.3, dir: i % 2 ? 1 : -1, sp: 0.1 }); continue; }
             if (k === 'vulture' || k === 'eagle') { birds.push({ k: k, cx: 400 + Math.random() * (W - 800), cy: 400 + Math.random() * (H - 800), r: 110 + Math.random() * 110, a: Math.random() * 6, sp: 0.3 + Math.random() * 0.2, t: Math.random() * 6 }); continue; }
             let x, y, tries = 0;
-            do { x = 150 + Math.random() * (W - 300); y = 150 + Math.random() * (H - 300); if (k === 'heron' || k === 'beaver') { const R = RIVERS[Math.floor(Math.random() * RIVERS.length)], p = R.line[Math.floor(2 + Math.random() * (R.line.length - 4))]; x = clamp(p.x + (R.boat ? 0 : (Math.random() > 0.5 ? 1 : -1) * (R.half + 24)), 100, W - 100); y = clamp(p.y - (R.boat ? R.half + 22 : 0), 130, H - 90); } } while (tries++ < 30 && (rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 20; }) || riverAt(x, y).in > -8 || distToLine(ROADS, x, y) < 90 || TOWNS.some(function (t) { return dist(x, y, t.x, t.y) < 260; })));
+            do { x = 150 + Math.random() * (W - 300); y = 150 + Math.random() * (H - 300); if (k === 'heron' || k === 'beaver') { const R = RIVERS[Math.floor(Math.random() * RIVERS.length)], p = R.line[Math.floor(2 + Math.random() * (R.line.length - 4))]; x = clamp(p.x + (R.boat ? 0 : (Math.random() > 0.5 ? 1 : -1) * (R.half + 24)), 100, W - 100); y = clamp(p.y - (R.boat ? R.half + 22 : 0), 130, H - 90); } } while (tries++ < 30 && (nearWall(x, y, 40) || rocks.some(function (q) { return dist(x, y, q.x, q.y) < q.r + 20; }) || riverAt(x, y).in > -8 || roadGap(x, y) < 90 || TOWNS.some(function (t) { return dist(x, y, t.x, t.y) < 260; })));
             critters.push({ k: k, x: x, y: y, vx: 0, vy: 0, face: Math.random() > 0.5 ? 1 : -1, phase: Math.random() * 6, t: Math.random() * 3, pose: 'idle', opt: k === 'elk' ? { antlers: i % 2 === 0, scale: 1.12 } : k === 'cow' ? { patch: ['#3a2c26', '#8a4a2a'][i % 2] } : k === 'deer' ? (i % 3 === 0 ? { antlers: true, scale: 1.12 } : (i % 3 === 1 ? {} : { scale: 0.72, spots: true })) : null });
           }
         });
@@ -2453,7 +2703,7 @@
         RIVERS.forEach(function (R) { const L = R.line; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy || 1, t = clamp(((x - a.x) * vx + (y - a.y) * vy) / l2, 0, 1), k = R.half - Math.hypot(x - a.x - t * vx, y - a.y - t * vy); if (k > o.in) { const l = Math.sqrt(l2); o.in = k; o.fx = vx / l; o.fy = vy / l; o.half = R.half; } } });
         return o;
       }
-      function floaterPos(f) { const L = f.r.line, i = clamp(Math.floor(f.s), 0, L.length - 2), t = f.s - i, a = L[i], b = L[i + 1]; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + (f.off || 0) }; }
+      function floaterPos(f) { const L = f.r.line, i = clamp(Math.floor(f.s), 0, L.length - 2), t = f.s - i, a = L[i], b = L[i + 1]; return { x: a.x + (b.x - a.x) * t + (f.side || 0), y: a.y + (b.y - a.y) * t + (f.off || 0), a: Math.atan2(b.y - a.y, b.x - a.x) }; }
 
       // ============================================================
       // CONTROLS: touch stick, keyboard, and mouse
@@ -2501,7 +2751,7 @@
 
       function triggerSpur() {
         if (mode !== 'playing' || player.spurCooldown > 0) return;
-        player.spurTimer = 1.1; player.spurCooldown = 3.2; audio.playSpur(); addFloat(player.x, player.y - 84, 'Hyah!', '#fff3cf');
+        player.spurTimer = 1.1 + lvl('spurs') * 0.35; player.spurCooldown = 3.2 - lvl('spurs') * 0.35 + lvl('spurs') * 0.2; audio.playSpur(); audio.yeehaw(); say(player.x, player.y - 92, shout('yeehaw'));
       }
       function fire() {
         if (mode !== 'playing') return;
@@ -2521,9 +2771,11 @@
       // ============================================================
       function syncCash() { ['cashDisplay', 'startCashDisplay', 'summaryCashDisplay', 'storeCashDisplay'].forEach(function (id) { setText(id, saveData.cash); }); }
       function applyPowerup(id) { // bought in the middle of a ride: works right away
-        if (id === 'cylinder') { maxAmmo = 5; player.ammo = Math.min(5, player.ammo + 2); }
-        if (id === 'watch' && timed) timeLeft += 30;
-        if (id === 'stirrups') { player.maxHearts = 4; player.hearts += 1; player.shield = 1; }
+        if (id === 'cylinder') { maxAmmo += 1; player.ammo += 1; }
+        if (id === 'watch' && timed) timeLeft += 10;
+        if (id === 'stirrups') { player.maxHearts += 1; player.hearts += 1; }
+        if (id === 'vest') player.shield += 1;
+        if (id === 'helmet') hz.helm = [0, 1, 3, 999][lvl('helmet')];
         updateHUD();
       }
       function storeRow(title, desc, preview, label, cls, disabled, onClick) {
@@ -2539,12 +2791,17 @@
       function renderStore() {
         syncCash();
         const pl = $('storePowerupsList'), ol = $('storeOutfitsList'); pl.innerHTML = ''; ol.innerHTML = '';
-        POWERUPS.forEach(function (p) {
-          const own = !!saveData.powerups[p.id], noUse = p.id === 'watch' && !timed && !own;
-          pl.appendChild(storeRow(p.name, noUse ? 'Only needed when you ride against the clock.' : p.desc, null, own ? 'Packed' : '$' + p.cost, own ? 'equipped' : '', own || noUse || saveData.cash < p.cost, function () {
-            saveData.cash -= p.cost; saveData.powerups[p.id] = true; persistSave(); audio.playDeliveryChime(); if (prevMode === 'playing' && mode === 'store') applyPowerup(p.id);
-          }));
+        const pic = function (id) { const cv = document.createElement('canvas'); cv.width = cv.height = 112; const c = cv.getContext('2d'); c.scale(2, 2); drawGear(c, id); return cv; }, later = {};
+        UPGRADES.forEach(function (u) {
+          const n = lvl(u.id), max = u.cost.length, full = n >= max, need = u.from + n, open = saveData.maxLevel >= need, cost = u.cost[n];
+          if (!n && !open) { (later[u.from] = later[u.from] || []).push(u.name); return; }
+          let pips = ''; for (let i = 0; i < max; i++) pips += i < n ? '\u25CF' : '\u25CB';
+          const row = storeRow(u.name, full ? u.d(n) : (n ? 'Next: ' : '') + u.d(n + 1), pic(u.id), full ? 'Best!' : open ? '$' + cost : 'Locked', full ? 'equipped' : '', full || !open || saveData.cash < cost, function () {
+            saveData.cash -= cost; saveData.powerups[u.id] = n + 1; persistSave(); audio.playDeliveryChime(); if (prevMode === 'playing' && mode === 'store') applyPowerup(u.id);
+          });
+          const p = document.createElement('div'); p.className = 'pips'; p.textContent = pips + (n ? '  Level ' + n : '') + (!full && !open ? '  Reach ' + rideName(need) : ''); p.setAttribute('aria-label', 'Level ' + n + ' of ' + max); row.firstChild.lastChild.appendChild(p); pl.appendChild(row);
         });
+        Object.keys(later).forEach(function (k) { const e = document.createElement('div'); e.className = 'store-later'; e.textContent = 'Unlocks at ' + rideName(+k) + ': ' + later[k].join(', '); pl.appendChild(e); });
         OUTFITS.forEach(function (o) {
           const have = saveData.unlockedOutfits.indexOf(o.id) !== -1, on = saveData.equippedOutfit === o.id;
           const cv = document.createElement('canvas'); cv.width = cv.height = 112; const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); drawRiderOutfitPortrait(c, selectedRider, o);
@@ -2557,7 +2814,7 @@
       function storeTab(outfits) {
         $('tabPowerups').classList.toggle('active', !outfits); $('tabOutfits').classList.toggle('active', outfits);
         $('storePowerupsList').style.display = outfits ? 'none' : 'flex'; $('storeOutfitsList').style.display = outfits ? 'flex' : 'none';
-        $('storeNote').textContent = outfits ? 'Outfits are yours to keep.' : 'Supplies last until you take the trail to the next map.';
+        $('storeNote').textContent = outfits ? 'Outfits are yours to keep.' : 'Every level is yours to keep. New maps unlock more.';
       }
       function openStore() { audio.unlock(); clearInput(); prevMode = mode; mode = 'store'; storeTab(false); renderStore(); show('storeOverlay', true); $('closeStoreBtn').focus({ preventScroll: true }); }
       function closeStore() { show('storeOverlay', false); mode = prevMode; if (mode === 'title') prevMode = 'title'; syncCash(); updateHUD(); }
@@ -2629,7 +2886,7 @@
         $('timerDisplay').style.color = timed && !clockStopped && timeLeft < 20 ? '#ff8a70' : '';
         setText('deliveryCount', deliveries < LV.quota ? deliveries + '/' + LV.quota : deliveries);
         setText('cashDisplay', saveData.cash);
-        $('shieldBadge').style.display = player.shield > 0 ? 'inline' : 'none';
+        setText('shieldBadge', player.shield > 1 ? 'Vest x' + player.shield : 'Vest'); $('shieldBadge').style.display = player.shield > 0 ? 'inline' : 'none';
         $('spurBtn').classList.toggle('cooling', player.spurCooldown > 0); $('shootBtn').classList.toggle('empty', player.ammo <= 0);
         const pb = $('ammoPips');
         while (pb.children.length < maxAmmo) { const d = document.createElement('div'); d.className = 'ammo-pip'; pb.appendChild(d); }
@@ -2658,13 +2915,12 @@
       }
       function startRide(n) {
         saveData.level = n; persistSave(); buildMap(n); services = servicesOnMap();
-        const pw = saveData.powerups;
         deliveries = 0; shiftCash = 0; elapsed = 0; clockStopped = false; headingForTrail = false; hitSinceDelivery = false; nearService = null; sinceHeal = 0;
-        timeLeft = LV.time + (pw.watch ? 30 : 0); maxAmmo = pw.cylinder ? 5 : 3;
+        timeLeft = LV.time + lvl('watch') * 10; maxAmmo = 3 + lvl('cylinder'); hz.helm = [0, 1, 3, 999][lvl('helmet')];
         const st = MAP.entrance ? { x: 130, y: MAP.entrance.y + 16 } : { x: TOWNS[0].x + 60, y: TOWNS[0].y + 42 };
         currentTown = 0; mailQueue = []; targetTown = MAP.entrance ? 1 + Math.floor(Math.random() * (TOWNS.length - 1)) : 1;
         mailQueue = TOWNS.map(function (t, i) { return i; }).filter(function (i) { return i !== targetTown && !(i === 0 && !MAP.entrance); }).sort(function () { return Math.random() - 0.5; });
-        Object.assign(player, { x: st.x, y: st.y, vx: 0, vy: 0, facingX: 1, stride: 0, maxHearts: pw.stirrups ? 4 : 3, shield: pw.stirrups ? 1 : 0, invulnTimer: 0, slowTimer: 0, spurTimer: 0, spurCooldown: 0, ammo: maxAmmo, muzzleFlash: 0 });
+        Object.assign(player, { x: st.x, y: st.y, vx: 0, vy: 0, facingX: 1, stride: 0, swim: 0, maxHearts: 3 + lvl('stirrups'), shield: lvl('vest'), invulnTimer: 0, slowTimer: 0, spurTimer: 0, spurCooldown: 0, ammo: maxAmmo, muzzleFlash: 0 });
         player.hearts = player.maxHearts; camera.x = player.x; camera.y = player.y;
         spawnEntities(); resetWeather(); clearInput();
         ['startOverlay', 'summaryOverlay', 'deliveryOverlay', 'menuOverlay', 'storeOverlay'].forEach(function (id) { show(id, false); });
@@ -2674,7 +2930,8 @@
       const spoken = {};
       function completeDelivery() {
         const t = TOWNS[targetTown], from = deliveries === 0 && MAP.entrance ? MAP.entrance : TOWNS[currentTown];
-        const pay = Math.round(clamp(6 + dist(from.x, from.y, t.x, t.y) / 260, 8, 16) * LV.pay), tip = hitSinceDelivery ? 0 : Math.round(2 * LV.pay);
+        const pay = Math.round(clamp(6 + dist(from.x, from.y, t.x, t.y) / 260, 8, 16) * LV.pay * (1 + lvl('bags') * 0.08)), tip = hitSinceDelivery ? 0 : Math.round(2 * LV.pay);
+        if (t.buildings.some(function (b) { return b.bell; })) audio.churchBell(0.5, 3);
         deliveries += 1; shiftCash += pay + tip; saveData.cash += pay + tip;
         const shots = maxAmmo - player.ammo; player.ammo = maxAmmo; hitSinceDelivery = false;
         audio.playDeliveryChime(); currentTown = targetTown;
@@ -2697,13 +2954,14 @@
       function showSummary(kind) {
         clearInput(); mode = 'summary'; setText('finalDeliveries', deliveries); show('hud', false); show('controls', false); show('serviceBtn', false);
         if (kind === 'trail') {
-          const bonus = Math.round(10 * LV.pay); shiftCash += bonus; saveData.cash += bonus; saveData.powerups = {};
-          const nx = levelInfo(LV.n + 1); saveData.maxLevel = Math.max(saveData.maxLevel, LV.n + 1); saveData.level = LV.n + 1;
+          const bonus = Math.round(10 * LV.pay); shiftCash += bonus; saveData.cash += bonus;
+          const nx = levelInfo(LV.n + 1), fresh = LV.n + 1 > saveData.maxLevel; saveData.maxLevel = Math.max(saveData.maxLevel, LV.n + 1);
+          const gear = fresh ? UPGRADES.filter(function (u) { return u.from === LV.n + 1; }).map(function (u) { return u.name; }) : []; saveData.level = LV.n + 1;
           audio.playDeliveryChime(); setText('summaryTitle', 'On the trail to ' + nx.map.name);
-          setText('summarySubtitle', nx.map.kind + (nx.lap ? ', ride ' + (nx.lap + 1) : '') + '. ' + nx.map.blurb + ' ' + nx.map.hazard + (nx.lap ? ' It gets harder each time around.' : '') + ' You earned a $' + bonus + ' trail bonus.'); setText('rideAgainBtn', 'Ride into ' + nx.map.name); after = { n: LV.n + 1, map: nx.map };
+          setText('summarySubtitle', nx.map.kind + (nx.lap ? ', ride ' + (nx.lap + 1) : '') + '. ' + nx.map.blurb + ' ' + nx.map.hazard + (nx.lap ? ' It gets harder each time around.' : '') + ' You earned a $' + bonus + ' trail bonus.' + (gear.length ? ' New in the store: ' + gear.join(', ') + '.' : fresh ? ' The store has new levels for you.' : '')); setText('rideAgainBtn', 'Ride into ' + nx.map.name); after = { n: LV.n + 1, map: nx.map };
         } else {
           audio.playShiftBell(); setText('summaryTitle', kind === 'time' ? 'The sun went down' : 'Out of hearts'); const left = LV.quota - deliveries;
-          setText('summarySubtitle', (kind === 'time' ? 'You needed ' + left + ' more letter' + (left > 1 ? 's' : '') + '. ' : 'Look for the red heart signs in town to get your health back. ') + 'You keep your money and your supplies.'); setText('rideAgainBtn', 'Try again'); after = { n: LV.n, map: MAP };
+          setText('summarySubtitle', (kind === 'time' ? 'You needed ' + left + ' more letter' + (left > 1 ? 's' : '') + '. ' : 'Look for the red heart signs in town to get your health back. ') + 'You keep your money and your upgrades.'); setText('rideAgainBtn', 'Try again'); after = { n: LV.n, map: MAP };
         }
         setText('finalShiftPay', '$' + shiftCash); setText('finalTotalCash', '$' + saveData.cash); persistSave(); syncCash(); show('summaryOverlay', true); $('summaryOverlay').firstElementChild.scrollTop = 0;
       }
@@ -2727,7 +2985,7 @@
         if (Math.random() < dt * 14) { const t = TOWNS[Math.floor(Math.random() * TOWNS.length)], b = t.buildings.find(function (q) { return q.chimney; }); if (b) smoke.push({ x: t.x + b.dx + b.w / 2 - 18, y: t.y + b.dy - b.h - 34, r: 4, life: 2.2, max: 2.2 }); }
         for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i]; s.y -= 18 * dt; s.x += 12 * dt; s.r += 5 * dt; s.life -= dt; if (s.life <= 0) smoke.splice(i, 1); }
         gust = Math.max(0, Math.sin(now * 0.55) + Math.sin(now * 0.23) * 0.6) + (wx.kind === 'dust' ? wx.w * 2.4 : 0);
-        floaters.forEach(function (f) { f.s += f.dir * f.sp * dt; if (f.s > f.r.line.length - 4) f.dir = -1; if (f.s < 3) f.dir = 1; });
+        floaters.forEach(function (f) { f.s += f.dir * f.sp * dt; if (f.k === 'log') { if (f.s > f.r.line.length - 2) f.s = 0.5; return; } if (f.s > f.r.line.length - 4) f.dir = -1; if (f.s < 3) f.dir = 1; });
         weeds.forEach(function (w) { // roll, bounce, and catch the wind
           const v = w.vx * (0.55 + gust * 1.1); w.x += v * dt; w.y += (w.vy + Math.sin(now + w.r) * 12) * dt; w.rot += v * dt / (w.r * 0.85);
           w.vz -= 420 * dt; w.z += w.vz * dt; w.squash = Math.max(0, w.squash - dt * 5);
@@ -2737,11 +2995,15 @@
         let nearW = Infinity;
         wagons.forEach(function (w) {
           const R = w.road; if (w.seg + w.dir >= R.length - 2 || w.seg + w.dir < 2) w.dir *= -1;
-          const a = R[w.seg], b = R[w.seg + w.dir], l = dist(a.x, a.y, b.x, b.y) || 1, tx = b.x - (b.y - a.y) / l * 54, ty = b.y + (b.x - a.x) / l * 54, an = Math.atan2(ty - w.y, tx - w.x);
-          w.x += Math.cos(an) * 58 * dt; w.y += Math.sin(an) * 58 * dt; if (Math.abs(Math.cos(an)) > 0.15) w.facingX = Math.cos(an); w.wheelRot += dt * 4; if (w.cooldown > 0) w.cooldown -= dt; if (dist(w.x, w.y, tx, ty) < 14) w.seg += w.dir;
+          const a = R[w.seg], b = R[w.seg + w.dir], l = dist(a.x, a.y, b.x, b.y) || 1, tx = b.x - (b.y - a.y) / l * w.lane, ty = b.y + (b.x - a.x) / l * w.lane, want = Math.atan2(ty - w.y, tx - w.x);
+          if (w.ang === null) { w.ang = want; w.x = a.x - (b.y - a.y) / l * w.lane; w.y = a.y + (b.x - a.x) / l * w.lane; }
+          let turn = want - w.ang; while (turn > Math.PI) turn -= 6.28319; while (turn < -Math.PI) turn += 6.28319; w.ang += turn * Math.min(1, dt * 2.6);
+          w.x += Math.cos(w.ang) * 56 * dt; w.y += Math.sin(w.ang) * 56 * dt; const cs = Math.cos(w.ang), sn = Math.sin(w.ang), steep = Math.abs(sn); // side view on level roads, front or back view on steep ones
+          if (w.view === 'side' ? steep > 0.8 : steep > 0.66) w.view = sn < 0 ? 'north' : 'south'; else w.view = 'side'; if (Math.abs(cs) > 0.12) w.facingX = cs; w.tilt = clamp(Math.atan2(sn, Math.abs(cs)), -0.62, 0.62) * 0.72;
+          w.wheelRot += dt * 4; if (w.cooldown > 0) w.cooldown -= dt; if (dist(w.x, w.y, tx, ty) < 24) w.seg += w.dir;
           const d = dist(w.x, w.y, player.x, player.y); nearW = Math.min(nearW, d); if (d < 460 && Math.random() < dt * 2.2) notes.push({ x: w.x + (Math.random() - 0.5) * 40, y: w.y - 80, g: Math.random() > 0.5 ? '\u266A' : '\u266B', life: 1.4, max: 1.4 });
         });
-        if (mode === 'playing' && nearW < 480) { songTimer -= dt; if (songTimer <= 0) { audio.playGypsyProximity(1 - nearW / 480, songStep++); songTimer = 0.42; } }
+        if (mode === 'playing' && nearW < 520) { songTimer -= dt; if (songTimer <= 0) songTimer += audio.sing(clamp(1.15 - nearW / 520, 0.12, 1), songStep++); } else songTimer = 0;
         for (let i = notes.length - 1; i >= 0; i--) { const m = notes[i]; m.life -= dt; m.y -= 22 * dt; m.x += Math.sin(now * 3 + i) * 14 * dt; if (m.life <= 0) notes.splice(i, 1); }
         critters.forEach(function (q) {
           if (Math.abs(q.x - camera.x) > view.w && Math.abs(q.y - camera.y) > view.h) return;
@@ -2749,7 +3011,7 @@
           if (q.k === 'bear' && dp < 165 && mode !== 'title') { /* handled in updateHazards */ }
           else if (dp < scare && mode !== 'title' && !still) { const a = Math.atan2(q.y - player.y, q.x - player.x), s = big ? 80 : (small ? 210 : 165); q.vx = Math.cos(a) * s; q.vy = Math.sin(a) * s * 0.85; q.pose = 'run'; q.t = 0.5; }
           else { q.t -= dt; if (q.t <= 0) { const r = Math.random(), a = Math.random() * 6.283, grazer = 'deer bighorn burro cow goat elk'.indexOf(q.k) >= 0; if (r < 0.45 && !still) { q.pose = small ? 'run' : 'walk'; const s = small ? 120 : 34; q.vx = Math.cos(a) * s; q.vy = Math.sin(a) * s * 0.8; q.t = small ? 0.9 : 2 + Math.random() * 2; } else { q.pose = grazer && r < 0.85 ? 'graze' : 'idle'; q.vx = q.vy = 0; q.t = 1.5 + Math.random() * 3; } } }
-          q.x = clamp(q.x + q.vx * dt, 90, MAP.w - 90); q.y = clamp(q.y + q.vy * dt, 120, MAP.h - 80); rocks.forEach(function (m) { if (Math.abs(m.x - q.x) < 130) pushOut(q, m.x, m.y, m.r + 12); });
+          q.x = clamp(q.x + q.vx * dt, 90, MAP.w - 90); q.y = clamp(q.y + q.vy * dt, 120, MAP.h - 80); rocks.forEach(function (m) { if (Math.abs(m.x - q.x) < 130) pushOut(q, m.x, m.y, m.r + 12); }); bumpWalls(q, 14, 4, 10);
           if (Math.abs(q.vx) > 4) q.face = q.vx; q.phase += dt * (q.pose === 'run' ? 13 : (q.pose === 'walk' ? 6 : 0));
         });
         birds.forEach(function (b) { b.a += b.sp * dt; b.t += dt * (Math.sin(b.a * 3) > 0.4 ? 9 : 1.2); });
@@ -2765,16 +3027,18 @@
 
         let ix = joy.id !== null ? joy.dx : (keys.right ? 1 : 0) - (keys.left ? 1 : 0), iy = joy.id !== null ? joy.dy : (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
         const mag = Math.hypot(ix, iy); if (mag > 1) { ix /= mag; iy /= mag; }
-        player.onRoad = distToLine(ROADS, player.x, player.y) < ROAD_HALF;
+        player.onRoad = roadGap(player.x, player.y) < ROAD_HALF; const surf = player.onRoad ? SURFACE[roadGap.road.st] : 1;
         const rv = RIVERS.length && !player.onRoad ? riverAt(player.x, player.y) : null, rise = wx.wet * 20, wet = rv && rv.in + (rv.half < 100 ? rise : 0) > 0;
-        const K = WEATHERS[wx.kind], muddy = wx.wet > 0.25 && !player.onRoad && inBlob(hz.mud, 0.35 + wx.wet * 0.65), icy = hz.ice.length && inBlob(hz.ice, 1), off = player.onRoad ? 1 : (MAP.id === 'pass' ? 0.86 : 1) * (K ? 1 - (1 - K.off) * wx.w : 1);
-        if (wet && MAP.rivers) tip('river', 'Deep water! Cross at a bridge.'); if (icy) tip('ice', 'Ice! Your horse will slide.'); if (muddy) tip('mud', 'Deep mud! Ride around it.');
-        const top = 195 * (saveData.powerups.oats ? 1.16 : 1) * (player.onRoad ? 1.22 : 1) * (player.spurTimer > 0 ? 1.42 : 1) * (player.slowTimer > 0 ? 0.6 : 1) * (wet ? 0.45 : 1) * (muddy ? 0.55 : 1) * off, k = Math.min(1, dt * (icy ? 1.1 : 8));
+        const K = WEATHERS[wx.kind], muddy = wx.wet > 0.25 && !player.onRoad && inBlob(hz.mud, 0.35 + wx.wet * 0.65), icy = hz.ice.length && inBlob(hz.ice, 1), grit = 1 - lvl('shoes') / 3, off = player.onRoad ? 1 : (1 - (MAP.id === 'pass' ? 0.14 : 0) * grit) * (K ? 1 - (1 - K.off) * wx.w * (K.snow || K.rain ? grit : 1) : 1);
+        if (wet && player.swim < 0.1) audio.noise(0.5, 0.12, 900); player.swim += ((wet ? 1 : 0) - player.swim) * Math.min(1, dt * 6);
+        if (wet && MAP.rivers) tip('river', MAP.id === 'river' ? 'Your horse can swim! Watch out for boats.' : 'Your horse can swim! Watch out for logs.'); if (icy) tip('ice', 'Ice! Your horse will slide.'); if (muddy) tip('mud', 'Deep mud! Ride around it.');
+        const top = 195 * (1 + lvl('oats') * 0.05) * surf * (player.spurTimer > 0 ? 1.42 : 1) * (player.slowTimer > 0 ? 0.6 : 1) * (wet ? 0.5 + lvl('swim') * 0.12 : 1) * (muddy ? 1 - 0.45 * grit : 1) * off, k = Math.min(1, dt * (icy ? [1.1, 2.6, 5, 8][lvl('cleats')] : 8));
         player.vx += (ix * top - player.vx) * k; player.vy += (iy * top - player.vy) * k;
-        const push = wet ? 42 + wx.wet * 85 : 0, blow = K && !player.onRoad ? K.wind * wx.w : 0; player.x += ((wet ? rv.fx * push : 0) + blow) * dt; player.y += (wet ? rv.fy * push : 0) * dt; // current and wind
+        const push = wet ? (42 + wx.wet * 85) * (1 - lvl('swim') * 0.25) : 0, blow = K && !player.onRoad ? K.wind * wx.w : 0; player.x += ((wet ? rv.fx * push : 0) + blow) * dt; player.y += (wet ? rv.fy * push : 0) * dt; // current and wind
         player.x = clamp(player.x + player.vx * dt, 50, MAP.w - 50); player.y = clamp(player.y + player.vy * dt, 70, MAP.h - 50);
         rocks.forEach(function (m) { if (Math.abs(m.x - player.x) < 130) pushOut(player, m.x, m.y, m.r + 14); });
         trees.forEach(function (t) { if (Math.abs(t.x - player.x) < 40) pushOut(player, t.x, t.y, 23); });
+        bumpWalls(player, 20, 6, 17);
         player.speed = Math.hypot(player.vx, player.vy); player.stride += (clamp(player.speed / 190, 0, 1) - player.stride) * Math.min(1, dt * 9);
         if (player.speed > 14) {
           if (Math.abs(player.vx) > 12) player.facingX = player.vx; player.gallopPhase += dt * (4 + player.speed * 0.042);
@@ -2784,30 +3048,40 @@
 
         for (let i = bullets.length - 1; i >= 0; i--) {
           const q = bullets[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; let hit = false;
-          for (let j = 0; j < bandits.length && !hit; j++) { const b = bandits[j]; if (b.stun <= 0 && dist(q.x, q.y, b.x, b.y - 22) < 38) { hit = true; b.stun = 9; const a = Math.atan2(b.y - player.y, b.x - player.x); b.fx = Math.cos(a) * 230; b.fy = Math.sin(a) * 230; b.gone = true; addFloat(b.x, b.y - 76, 'Skedaddle!', '#ffe066'); } }
+          for (let j = 0; j < bandits.length && !hit; j++) { const b = bandits[j]; if (b.stun <= 0 && dist(q.x, q.y, b.x, b.y - 22) < 38) { hit = true; b.stun = 9; const a = Math.atan2(b.y - player.y, b.x - player.x); b.fx = Math.cos(a) * 230; b.fy = Math.sin(a) * 230; b.state = 'flee'; audio.yikes(); say(b.x, b.y - 80, shout('banditFlees'), true); say(player.x, player.y - 92, shout('riderHits')); } }
           if (hit || q.life <= 0) bullets.splice(i, 1);
         }
         const safe = TOWNS.some(function (t) { return dist(t.x, t.y, player.x, player.y) < TOWN_SAFE; });
-        for (let i = 0; i < bandits.length; i++) {
-          const b = bandits[i];
-          if (b.stun > 0) { b.stun -= dt; if (b.stun <= 0) b.gone = false; b.x = clamp(b.x + b.fx * dt, 40, MAP.w - 40); b.y = clamp(b.y + b.fy * dt, 60, MAP.h - 40); b.facingX = b.fx; b.vx = b.fx; b.vy = b.fy; b.gallopPhase += dt * 14; continue; }
-          const d = dist(b.x, b.y, player.x, player.y), chase = d < 310 - (K && K.a > 0.6 ? 110 * wx.w : 0) && !safe && dist(b.x, b.y, b.homeX, b.homeY) < 900 && player.invulnTimer <= 0.4;
-          let tx, ty, sp;
-          if (chase) { if (b.state !== 'chase' && !player.warned) { player.warned = true; showToast('Bandits! Fire, or outrun them!'); } b.state = 'chase'; tx = player.x; ty = player.y; sp = LV.speed; }
-          else { b.state = 'patrol'; b.patrol += dt * 0.5; tx = b.homeX + Math.cos(b.patrol) * 130; ty = b.homeY + Math.sin(b.patrol * 0.8) * 90; sp = 75; }
-          const a = Math.atan2(ty - b.y, tx - b.x); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.x += b.vx * dt; b.y += b.vy * dt; if (Math.abs(b.vx) > 12) b.facingX = b.vx; b.gallopPhase += dt * (3 + sp * 0.05);
-          rocks.forEach(function (m) { if (Math.abs(m.x - b.x) < 130) pushOut(b, m.x, m.y, m.r + 14); }); TOWNS.forEach(function (t) { pushOut(b, t.x, t.y, TOWN_SAFE + 10); });
-          for (let j = 0; j < i; j++) if (bandits[j].stun <= 0) pushOut(b, bandits[j].x, bandits[j].y, 42);
-          if (d < 32 && player.invulnTimer <= 0 && !safe) { // bandits can hurt you anywhere outside a town, on the road too
-            const nx = (player.x - b.x) / (d || 1), ny = (player.y - b.y) / (d || 1); b.stun = 1.6; b.fx = -nx * 150; b.fy = -ny * 150; if (hurt(b.x, b.y)) return;
+        for (let i = 0; i < bandits.length; i++) { // steer smoothly: pick where to go, ease toward it, and turn around only when really turning
+          const b = bandits[i], d = dist(b.x, b.y, player.x, player.y), away = dist(b.x, b.y, b.homeX, b.homeY), sight = 310 - (K && K.a > 0.6 ? 110 * wx.w : 0); let gx = 0, gy = 0;
+          const aim = function (x, y, sp) { const q = dist(b.x, b.y, x, y) || 1, v = Math.min(sp, q * 1.6); gx = (x - b.x) / q * v; gy = (y - b.y) / q * v; };
+          if (b.stun > 0) { b.stun -= dt; b.state = b.stun > 0 ? 'flee' : 'patrol'; gx = b.fx; gy = b.fy; if (b.x < 160 || b.x > MAP.w - 160 || b.y < 160 || b.y > MAP.h - 160) aim(b.homeX, b.homeY, 200); }
+          else {
+            if (b.state === 'chase') { if (safe || d > sight + 110 || away > 1000 || player.invulnTimer > 0.6) b.state = 'patrol'; }
+            else if (d < sight && !safe && away < 760 && player.invulnTimer <= 0) { b.state = 'chase'; if (!player.warned) { player.warned = true; showToast('Bandits! Fire, or outrun them!'); } }
+            if (b.state === 'chase') { const q = Math.min(0.5, d / 420); aim(player.x + player.vx * q, player.y + player.vy * q, LV.speed); if (d > 40) { const v = Math.hypot(gx, gy) || 1; gx *= LV.speed / v; gy *= LV.speed / v; } }
+            else { const tx = b.homeX + Math.cos(b.patrol) * 130, ty = b.homeY + Math.sin(b.patrol * 0.8) * 90; if (dist(b.x, b.y, tx, ty) < 90) b.patrol += dt * 0.34; aim(tx, ty, away > 260 ? 120 : 62); }
+          }
+          TOWNS.forEach(function (t) { const q = dist(b.x, b.y, t.x, t.y), r = TOWN_SAFE + 80; if (q < r) { const k = (r - q) / 80 * 170; gx += (b.x - t.x) / q * k; gy += (b.y - t.y) / q * k; } });
+          bandits.forEach(function (o) { if (o === b) return; const q = dist(b.x, b.y, o.x, o.y); if (q < 80 && q > 0.01) { const k = (80 - q) * 1.8; gx += (b.x - o.x) / q * k; gy += (b.y - o.y) / q * k; } });
+          const ease = Math.min(1, dt * (b.state === 'chase' ? 5 : 3)); b.vx += (gx - b.vx) * ease; b.vy += (gy - b.vy) * ease;
+          b.x = clamp(b.x + b.vx * dt, 60, MAP.w - 60); b.y = clamp(b.y + b.vy * dt, 80, MAP.h - 60);
+          rocks.forEach(function (m) { if (Math.abs(m.x - b.x) < 130) pushOut(b, m.x, m.y, m.r + 14); }); bumpWalls(b, 20, 6, 17);
+          if (RIVERS.length) { const r = riverAt(b.x, b.y); b.swim += ((r.in > 0 && roadGap(b.x, b.y) > ROAD_HALF ? 1 : 0) - b.swim) * Math.min(1, dt * 6); }
+          b.turn -= dt; if (b.turn <= 0 && Math.abs(b.vx) > 14 && (b.vx > 0) !== (b.facingX > 0)) { b.facingX = b.vx > 0 ? 1 : -1; b.turn = 0.4; }
+          b.gallopPhase += dt * (1.5 + Math.hypot(b.vx, b.vy) * 0.055);
+          if (d < 32 && b.stun <= 0 && player.invulnTimer <= 0 && !safe) { // bandits can hurt you anywhere outside a town, on the road too
+            const nx = (player.x - b.x) / (d || 1), ny = (player.y - b.y) / (d || 1); b.stun = 1.6; b.fx = -nx * 150; b.fy = -ny * 150;
+            say(b.x, b.y - 82, shout('banditHits'), true); say(player.x, player.y - 118, shout('riderHurt')); audio.oof(); if (hurt(b.x, b.y)) return;
           }
         }
+        TOWNS.forEach(function (t) { if (!t.buildings.some(function (b) { return b.bell; })) return; const q = dist(t.x, t.y, player.x, player.y); if (q < 900) { t.ring = (t.ring || 0) - dt; if (t.ring <= 0) { t.ring = 15; audio.churchBell(clamp(1.1 - q / 900, 0.12, 0.9) * 0.6, t.buildings[0].cross ? 3 : 2); } } });
         if (updateHazards(dt, safe)) return;
         wagons.forEach(function (w) { // bumping a wagon only slows you down
           const d = dist(player.x, player.y, w.x + 10, w.y - 4); if (d < 52 && w.cooldown <= 0) { w.cooldown = 1.6; player.slowTimer = 0.8; player.vx = (player.x - w.x) / (d || 1) * 210; player.vy = (player.y - w.y) / (d || 1) * 210; audio.playTone(150, 'triangle', 0.12, 0.08, 90); addFloat(w.x, w.y - 92, 'Whoa there!', '#fff3cf'); }
         });
         for (let i = dust.length - 1; i >= 0; i--) { dust[i].life -= dt; dust[i].r += dt * 11; if (dust[i].life <= 0) dust.splice(i, 1); }
-        for (let i = floats.length - 1; i >= 0; i--) { floats[i].life -= dt; floats[i].y -= 28 * dt; if (floats[i].life <= 0) floats.splice(i, 1); }
+        for (let i = floats.length - 1; i >= 0; i--) { floats[i].life -= dt; floats[i].y -= (floats[i].bub ? 13 : 28) * dt; if (floats[i].life <= 0) floats.splice(i, 1); }
 
         nearService = null; let sd = 58; services.forEach(function (s) { const d = dist(s.x, s.y, player.x, player.y); if (d < sd) { sd = d; nearService = s; } }); if (!nearService) sinceHeal = 0;
         if (player.x > MAP.w - 190 && Math.abs(player.y - MAP.exitGate.y) < 230) {
@@ -2847,13 +3121,14 @@
         RIVERS.slice().reverse().forEach(function (R) { const w2 = R.half * 2 + (R.half < 100 ? wx.wet * 40 : 0), murk = wx.wet > 0.3; [[MAP.id === 'river' ? '#8a9a5a' : '#6f8a4e', w2 + 32], [murk ? '#5c7f7e' : '#3f86a0', w2 + 6]].forEach(function (q) { ctx.strokeStyle = q[0]; ctx.lineWidth = q[1]; ctx.stroke(R.path); }); });
         RIVERS.slice().reverse().forEach(function (R) { const w2 = R.half * 2 + (R.half < 100 ? wx.wet * 40 : 0); ctx.strokeStyle = wx.wet > 0.3 ? '#789a94' : '#5aa3b8'; ctx.lineWidth = w2 - 24; ctx.stroke(R.path); ctx.strokeStyle = 'rgba(230,248,250,.5)'; ctx.lineWidth = 3; ctx.setLineDash([26, 60]); ctx.lineDashOffset = -t * (34 + wx.wet * 90); ctx.stroke(R.path); ctx.setLineDash([]); ctx.lineDashOffset = 0; });
         (MAP.piers || []).forEach(function (q) { if (!see(q.x, q.y + 90, 200)) return; ctx.fillStyle = '#7a5230'; ctx.fillRect(q.x - 27, q.y, 54, q.h); ctx.fillStyle = '#a87a48'; for (let y = q.y; y < q.y + q.h - 5; y += 12) ctx.fillRect(q.x - 24, y, 48, 10); });
-        const rc = MAP.road; [['rgba(' + rc[0] + ',.42)', ROAD_WIDTH + 30], [rc[1], ROAD_WIDTH + 6], [rc[2], ROAD_WIDTH - 12]].forEach(function (q) { ctx.strokeStyle = q[0]; ctx.lineWidth = q[1]; ctx.stroke(roadPath); });
-        ctx.strokeStyle = 'rgba(' + rc[0] + ',.35)'; ctx.lineWidth = 4; ctx.setLineDash([24, 18]); ctx.stroke(roadPath); ctx.setLineDash([]);
-        bridges.forEach(function (b) { if (!see(b.x, b.y, 160)) return; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = '#7a5230'; const l = b.l; ctx.fillRect(-l, -62, l * 2, 124); ctx.fillStyle = '#a87a48'; for (let i = -l; i < l - 6; i += 13) ctx.fillRect(i + 1, -58, 11, 116); ctx.fillStyle = '#5a3a1e'; ctx.fillRect(-l - 4, -66, l * 2 + 8, 8); ctx.fillRect(-l - 4, 58, l * 2 + 8, 8); ctx.restore(); });
+        floaters.forEach(function (f) { if (f.k !== 'log') return; const p = floaterPos(f); if (see(p.x, p.y, 60)) drawLog(ctx, p.x, p.y, p.a, t); });
+        const rc = MAP.road; drawRoads(ctx, see);
+        bridges.forEach(function (b) { if (!see(b.x, b.y, 160)) return; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = '#7a5230'; const l = b.l; const hw = b.w / 2; ctx.fillRect(-l, -hw, l * 2, hw * 2); ctx.fillStyle = '#a87a48'; for (let i = -l; i < l - 6; i += 13) ctx.fillRect(i + 1, -hw + 4, 11, hw * 2 - 8); ctx.fillStyle = '#5a3a1e'; ctx.fillRect(-l - 4, -hw - 4, l * 2 + 8, 8); ctx.fillRect(-l - 4, hw - 4, l * 2 + 8, 8); ctx.restore(); });
         TOWNS.forEach(function (tn) { if (see(tn.x, tn.y, 220)) { ctx.fillStyle = rc[2]; ctx.globalAlpha = 0.85; oval(ctx, tn.x, tn.y, tn.big ? 185 : 118, tn.big ? 112 : 74); ctx.globalAlpha = 1; } });
         drawGroundHazards(ctx, see, t);
         dust.forEach(function (p) { ctx.fillStyle = p.c; ctx.globalAlpha = p.life / p.max * 0.65; disc(ctx, p.x, p.y, p.r); }); ctx.globalAlpha = 1;
 
+        (MAP.fords || []).forEach(function (q) { if (!see(q.x, q.y, 120)) return; [-52, 52].forEach(function (o) { line(ctx, [q.x + o, q.y + 8, q.x + o, q.y - 44], '#6e4a2a', 6); ctx.fillStyle = '#e0452f'; poly(ctx, [q.x + o, q.y - 46, q.x + o + 24, q.y - 38 + Math.sin(t * 4 + o) * 2, q.x + o, q.y - 30]); }); });
         const L = [], add = function (y, f) { L.push({ y: y, f: f }); };
         TOWNS.forEach(function (tn, i) {
           if (!see(tn.x, tn.y, 280)) return;
@@ -2871,13 +3146,13 @@
         trees.forEach(function (q) { if (see(q.x, q.y, 130)) add(q.y, function () { const hide = q.y > player.y && q.y - player.y < 100 && Math.abs(q.x - player.x) < 42; if (hide) ctx.globalAlpha = 0.45; drawTree34(ctx, q); ctx.globalAlpha = 1; }); });
         cacti.forEach(function (q) { if (see(q.x, q.y, 80)) add(q.y, function () { drawCactus(ctx, q); }); });
         hz.snakes.forEach(function (q) { if (see(q.x, q.y, 40)) add(q.y, function () { drawSnake(ctx, q, t); }); }); hz.slides.forEach(function (q) { if (see(q.x, q.y, 80)) add(q.y, function () { drawSlide(ctx, q); }); });
-        floaters.forEach(function (f) { const p = floaterPos(f); if (see(p.x, p.y, 260)) add(f.k === 'boat' ? p.y - 60 : p.y, function () { if (f.k === 'boat') drawSteamboat(ctx, p.x, p.y, f.dir, t); else drawDuck(ctx, p.x, p.y, f.dir, t); }); });
+        floaters.forEach(function (f) { const p = floaterPos(f); if (f.k !== 'log' && see(p.x, p.y, 260)) add(f.k === 'boat' ? p.y + 4 : p.y, function () { if (f.k === 'boat') drawSteamboat(ctx, p.x, p.y, f.dir, t); else if (f.k === 'raft' || f.k === 'row') drawRowboat(ctx, p.x, p.y, f.dir, t, f.k); else drawDuck(ctx, p.x, p.y, f.dir, t); }); });
         weeds.forEach(function (q) { if (see(q.x, q.y, 70)) add(q.y, function () { drawTumbleweed(ctx, q); }); });
         critters.forEach(function (q) { if (see(q.x, q.y, 60)) add(q.y, function () { if (q.k === 'jackrabbit') drawJackrabbit(ctx, q.x, q.y, q.face, q.phase, q.pose === 'run'); else if (q.k === 'hare') drawJackrabbit(ctx, q.x, q.y, q.face, q.phase, q.pose === 'run', true); else if (q.k === 'heron') drawHeron(ctx, q.x, q.y, q.face, q.phase, q.pose === 'walk'); else if (q.k === 'roadrunner') drawRoadrunner(ctx, q.x, q.y, q.face, q.phase * 1.4, q.pose === 'run'); else drawBeast(ctx, q.k, q.x, q.y, q.face, q.phase, q.pose, q.opt); }); });
-        wagons.forEach(function (w) { if (see(w.x, w.y, 130)) add(w.y, function () { drawVardo(ctx, w); }); });
+        wagons.forEach(function (w) { if (see(w.x, w.y, 130)) add(w.y, function () { if (w.view === 'side') drawVardo(ctx, w); else drawVardoEnd(ctx, w, w.view === 'north'); }); });
         if (see(MAP.exitGate.x, MAP.exitGate.y, 200)) add(MAP.exitGate.y + 86, function () { drawTrailGate(ctx, MAP.exitGate.x, MAP.exitGate.y, deliveries >= LV.quota, 'TO ' + levelInfo(LV.n + 1).map.name.toUpperCase()); });
-        bandits.forEach(function (b) { if (see(b.x, b.y, 90)) add(b.y, function () { drawHorseAndRider34(ctx, b.x, b.y, b.facingX, b.gallopPhase, HORSE_COLORS[3], selectedRider, true, 1.02, t * 8, b.state === 'chase' || b.stun > 0 ? 1 : 0.5); if (b.state === 'chase' && b.stun <= 0) { ctx.font = 'bold 26px Georgia,serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#4a0a07'; ctx.strokeText('!', b.x, b.y - 72); ctx.fillStyle = '#ff5a48'; ctx.fillText('!', b.x, b.y - 72); } }); });
-        if (mode !== 'title' && !(mode === 'store' && prevMode === 'title')) add(player.y, function () { if (!(player.invulnTimer > 0 && Math.floor(t * 10) % 2 === 0 && mode === 'playing')) drawHorseAndRider34(ctx, player.x, player.y, player.facingX, player.gallopPhase, selectedHorse, getEffectiveRider(), false, 1.16, t * 11, player.stride); if (player.muzzleFlash > 0) { ctx.fillStyle = '#fff3b0'; disc(ctx, player.x + (player.facingX > 0 ? 28 : -28), player.y - 40, 11); } });
+        bandits.forEach(function (b) { if (see(b.x, b.y, 90)) add(b.y, function () { const dr = function () { drawHorseAndRider34(ctx, b.x, b.y, b.facingX, b.gallopPhase, HORSE_COLORS[3], selectedRider, true, 1.02, t * 8, clamp(Math.hypot(b.vx, b.vy) / 130, 0, 1)); }; if (b.swim > 0.05) drawSwim(ctx, b.x, b.y, b.swim, t, dr); else dr(); if (b.state === 'chase' && b.stun <= 0) { ctx.font = 'bold 26px Georgia,serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#4a0a07'; ctx.strokeText('!', b.x, b.y - 72); ctx.fillStyle = '#ff5a48'; ctx.fillText('!', b.x, b.y - 72); } }); });
+        if (mode !== 'title' && !(mode === 'store' && prevMode === 'title')) add(player.y, function () { if (!(player.invulnTimer > 0 && Math.floor(t * 10) % 2 === 0 && mode === 'playing')) { const dr = function () { drawHorseAndRider34(ctx, player.x, player.y, player.facingX, player.gallopPhase, selectedHorse, getEffectiveRider(), false, 1.16, t * 11, player.stride); }; if (player.swim > 0.05) drawSwim(ctx, player.x, player.y, player.swim, t, dr); else dr(); } if (player.muzzleFlash > 0) { ctx.fillStyle = '#fff3b0'; disc(ctx, player.x + (player.facingX > 0 ? 28 : -28), player.y - 40, 11); } });
         L.sort(function (a, b) { return a.y - b.y; }); L.forEach(function (o) { o.f(); });
 
         ctx.fillStyle = '#ffe484'; bullets.forEach(function (b) { disc(ctx, b.x, b.y, 4.5); });
@@ -2897,7 +3172,7 @@
         }
         ctx.setTransform(S, 0, 0, S, -vx * S, -vy * S); ctx.textAlign = 'center';
         notes.forEach(function (m) { ctx.globalAlpha = m.life / m.max; ctx.font = 'bold 20px serif'; ctx.fillStyle = '#ffe08a'; ctx.strokeStyle = '#5a2a14'; ctx.lineWidth = 3; ctx.strokeText(m.g, m.x, m.y); ctx.fillText(m.g, m.x, m.y); });
-        floats.forEach(function (f) { ctx.globalAlpha = clamp(f.life / f.max * 1.6, 0, 1); ctx.font = 'bold ' + (f.text === '\u2665' ? 28 : 17) + 'px Georgia,serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,18,8,.85)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }); ctx.globalAlpha = 1;
+        floats.forEach(function (f) { ctx.globalAlpha = clamp(f.life / f.max * (f.bub ? 3 : 1.6), 0, 1); if (f.bub) { drawBubble(ctx, f); return; } ctx.font = 'bold ' + (f.text === '\u2665' ? 28 : 17) + 'px Georgia,serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,18,8,.85)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }); ctx.globalAlpha = 1;
 
         if (mode === 'playing') {
           const arrow = function (px, py, rad, col, heart) { const d = dist(px, py, player.x, player.y); if (d < 130) return; const a = Math.atan2(py - player.y, px - player.x); ctx.save(); ctx.translate(player.x + Math.cos(a) * rad, player.y - 28 + Math.sin(a) * rad * 0.82); if (heart) heartShape(ctx, -Math.cos(a) * 15, -Math.sin(a) * 15, 8, '#f04a3e'); ctx.rotate(a); ctx.fillStyle = col; ctx.strokeStyle = '#6e3410'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-8, -9); ctx.lineTo(-4, 0); ctx.lineTo(-8, 9); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
@@ -2910,7 +3185,7 @@
       function renderMinimap(t) {
         const w = miniCanvas.width, h = miniCanvas.height, sx = w / MAP.w, sy = h / MAP.h, c = miniCtx; c.setTransform(1, 0, 0, 1, 0, 0);
         c.fillStyle = MAP.mini; c.fillRect(0, 0, w, h); c.setTransform(sx, 0, 0, sy, 0, 0); c.lineCap = 'round';
-        RIVERS.forEach(function (R) { c.strokeStyle = '#4f97b0'; c.lineWidth = R.half * 2; c.stroke(R.path); }); c.strokeStyle = 'rgba(80,46,22,.5)'; c.lineWidth = 110; c.stroke(roadPath); c.strokeStyle = '#f7e6c0'; c.lineWidth = 66; c.stroke(roadPath); c.setTransform(1, 0, 0, 1, 0, 0);
+        RIVERS.forEach(function (R) { c.strokeStyle = '#4f97b0'; c.lineWidth = R.half * 2; c.stroke(R.path); }); ROADS.forEach(function (R) { c.strokeStyle = 'rgba(80,46,22,.5)'; c.lineWidth = R.w * 0.8 + 34; c.stroke(R.path); }); ROADS.forEach(function (R) { c.strokeStyle = '#f7e6c0'; c.lineWidth = R.w * 0.62; c.stroke(R.path); }); c.setTransform(1, 0, 0, 1, 0, 0);
         const u = w / 204; TOWNS.forEach(function (tn) { c.fillStyle = '#5e2212'; c.fillRect(tn.x * sx - 4 * u, tn.y * sy - 4 * u, 8 * u, 8 * u); }); services.forEach(function (s) { if (s.type !== 'store') heartShape(c, s.town.x * sx + 1, s.town.y * sy - 11 * u, 5 * u, '#e02a20'); });
         c.fillStyle = '#c21414'; bandits.forEach(function (b) { if (b.stun <= 0) disc(c, b.x * sx, b.y * sy, 3.4 * u); }); wagons.forEach(function (q) { c.fillStyle = '#8a2fa0'; c.fillRect(q.x * sx - 3 * u, q.y * sy - 3 * u, 6 * u, 6 * u); });
         const p = targetPoint(); c.fillStyle = '#ffe14d'; c.strokeStyle = '#6e3410'; c.lineWidth = 2 * u; c.beginPath(); c.arc(p.x * sx, p.y * sy, (7 + Math.sin(t * 7) * 2) * u, 0, 7); c.fill(); c.stroke();
